@@ -32,6 +32,7 @@ export const metadata: Metadata = {
     type: 'website',
     locale: 'fr_FR',
     siteName: 'Maison Kadora',
+    images: ['/images/logo-maison-kadora.jpg'],
   },
   icons: {
     icon: [
@@ -48,7 +49,7 @@ export const metadata: Metadata = {
         type: 'image/svg+xml',
       },
     ],
-    apple: '/apple-icon.png',
+    apple: '/images/logo-maison-kadora.jpg',
   },
 }
 
