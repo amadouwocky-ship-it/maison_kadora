@@ -547,44 +547,44 @@ export function AdminDashboard() {
         ) : null}
 
         {/* KPI summary cards */}
-        <section aria-label="Indicateurs clés" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="rounded-2xl border border-accent/50 bg-card p-5">
-            <p className="text-xs font-medium tracking-wider text-muted-foreground uppercase">
+        <section aria-label="Indicateurs clés" className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+          <div className="rounded-2xl border border-accent/50 bg-card p-3.5 sm:p-5">
+            <p className="text-[11px] font-medium tracking-wider text-muted-foreground uppercase sm:text-xs">
               Chiffre d’affaires
             </p>
-            <p className="mt-2 font-serif text-2xl text-wine">
+            <p className="mt-1.5 font-serif text-lg text-wine sm:mt-2 sm:text-2xl">
               {formatPrice(overview?.kpis.totalRevenue ?? 0)}
             </p>
           </div>
-          <div className="rounded-2xl border border-accent/50 bg-card p-5">
-            <p className="text-xs font-medium tracking-wider text-muted-foreground uppercase">
+          <div className="rounded-2xl border border-accent/50 bg-card p-3.5 sm:p-5">
+            <p className="text-[11px] font-medium tracking-wider text-muted-foreground uppercase sm:text-xs">
               Commandes
             </p>
-            <p className="mt-2 font-serif text-2xl text-wine">
+            <p className="mt-1.5 font-serif text-lg text-wine sm:mt-2 sm:text-2xl">
               {overview?.kpis.totalOrders ?? orders.length}{' '}
-              <span className="font-sans text-xs font-normal text-muted-foreground">
+              <span className="block font-sans text-[11px] font-normal text-muted-foreground sm:inline sm:text-xs">
                 ({overview?.kpis.pendingOrders ?? 0} en cours)
               </span>
             </p>
           </div>
-          <div className="rounded-2xl border border-accent/50 bg-card p-5">
-            <p className="text-xs font-medium tracking-wider text-muted-foreground uppercase">
+          <div className="rounded-2xl border border-accent/50 bg-card p-3.5 sm:p-5">
+            <p className="text-[11px] font-medium tracking-wider text-muted-foreground uppercase sm:text-xs">
               Produits actifs
             </p>
-            <p className="mt-2 font-serif text-2xl text-wine">{products.length}</p>
+            <p className="mt-1.5 font-serif text-lg text-wine sm:mt-2 sm:text-2xl">{products.length}</p>
           </div>
-          <div className="rounded-2xl border border-accent/50 bg-card p-5">
-            <p className="text-xs font-medium tracking-wider text-muted-foreground uppercase">
+          <div className="rounded-2xl border border-accent/50 bg-card p-3.5 sm:p-5">
+            <p className="text-[11px] font-medium tracking-wider text-muted-foreground uppercase sm:text-xs">
               Clients
             </p>
-            <p className="mt-2 font-serif text-2xl text-wine">{customers.length}</p>
+            <p className="mt-1.5 font-serif text-lg text-wine sm:mt-2 sm:text-2xl">{customers.length}</p>
           </div>
         </section>
 
         {/* Tabs */}
         <nav
           aria-label="Sections d’administration"
-          className="mt-8 flex gap-2 overflow-x-auto border-b border-border pb-3"
+          className="mt-6 flex flex-wrap gap-2 border-b border-border pb-3 sm:mt-8"
         >
           {tabs.map(({ id, label, icon: Icon, count }) => (
             <button
@@ -592,18 +592,18 @@ export function AdminDashboard() {
               type="button"
               onClick={() => setTab(id)}
               className={cn(
-                'inline-flex shrink-0 items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors',
+                'inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-medium transition-colors sm:gap-2 sm:px-4 sm:text-sm',
                 tab === id
                   ? 'bg-primary text-primary-foreground'
                   : 'bg-card text-foreground/80 hover:bg-secondary hover:text-primary',
               )}
             >
-              <Icon className="size-4" aria-hidden />
-              {label}
+              <Icon className="size-3.5 sm:size-4" aria-hidden />
+              <span>{label === 'Commandes & Livraison' ? 'Commandes' : label}</span>
               {typeof count === 'number' ? (
                 <span
                   className={cn(
-                    'rounded-full px-2 py-0.5 text-xs',
+                    'rounded-full px-1.5 py-0.5 text-[11px] sm:px-2 sm:text-xs',
                     tab === id ? 'bg-primary-foreground/20' : 'bg-secondary text-foreground',
                   )}
                 >
