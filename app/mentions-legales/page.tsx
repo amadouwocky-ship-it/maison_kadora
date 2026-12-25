@@ -17,7 +17,7 @@ export default function MentionsLegalesPage() {
         <p className="mt-2">
           Le présent site est édité par Maison Kadora, maison de cadeaux spécialisée dans les
           compositions florales, les soins de beauté et les coffrets sur-mesure, établie au
-          Cameroun.
+          Sénégal.
         </p>
         <p className="mt-2">
           Contact :{' '}
@@ -25,8 +25,8 @@ export default function MentionsLegalesPage() {
             service@kadora.com
           </a>{' '}
           —{' '}
-          <a href="tel:+237620000000" className="text-primary underline underline-offset-2">
-            +237 620 00 00 00
+          <a href="tel:+221770000000" className="text-primary underline underline-offset-2">
+            +221 77 000 00 00
           </a>
         </p>
       </section>

@@ -70,7 +70,7 @@ export default function CgvPage() {
       <section>
         <h2 className={headingClasses}>Litiges</h2>
         <p className="mt-2">
-          Les présentes conditions sont soumises au droit camerounais. En cas de difficulté, nous
+          Les présentes conditions sont soumises au droit sénégalais. En cas de difficulté, nous
           privilégions toujours une solution amiable : contactez-nous à{' '}
           <a href="mailto:service@kadora.com" className="text-primary underline underline-offset-2">
             service@kadora.com

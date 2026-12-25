@@ -131,11 +131,11 @@ export function SiteFooter() {
                 </li>
                 <li>
                   <a
-                    href="tel:+237620000000"
+                    href="tel:+221770000000"
                     className={cn('inline-flex items-center gap-2.5', footerLinkClasses)}
                   >
                     <Phone className="size-4 shrink-0 text-accent" strokeWidth={1.6} aria-hidden />
-                    +237 620 00 00 00
+                    +221 77 000 00 00
                   </a>
                 </li>
               </ul>
@@ -213,11 +213,11 @@ export function SiteFooter() {
               </li>
               <li>
                 <a
-                  href="tel:+237620000000"
+                  href="tel:+221770000000"
                   className={cn('inline-flex items-center gap-2.5', footerLinkClasses)}
                 >
                   <Phone className="size-4 shrink-0 text-accent" strokeWidth={1.6} aria-hidden />
-                  +237 620 00 00 00
+                  +221 77 000 00 00
                 </a>
               </li>
               <li>

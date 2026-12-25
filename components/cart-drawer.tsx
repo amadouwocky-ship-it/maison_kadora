@@ -237,7 +237,7 @@ export function CartDrawer() {
                       required
                       value={customerPhone}
                       onChange={(e) => setCustomerPhone(e.target.value)}
-                      placeholder="+237 6..."
+                      placeholder="+221 77..."
                       className={inputClasses}
                     />
                   </div>
