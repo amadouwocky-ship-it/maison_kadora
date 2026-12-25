@@ -5,19 +5,21 @@ export function Hero() {
         Maison Kadora — L’Art d’Offrir
       </h1>
 
-      <div className="relative h-[440px] w-full sm:h-[520px] lg:h-[560px] xl:h-[620px]">
-        <video
-          autoPlay
-          loop
-          muted
-          playsInline
-          preload="metadata"
-          poster="/images/hero-desktop.jpg"
-          aria-label="Présentation Maison Kadora : fleurs, beauté et coffrets cadeaux"
-          className="h-full w-full object-cover object-center"
-        >
-          <source src="/videos/hero.mp4" type="video/mp4" />
-        </video>
+      <div className="mx-auto w-full max-w-6xl lg:px-8">
+        <div className="relative aspect-video w-full overflow-hidden lg:max-h-[620px]">
+          <video
+            autoPlay
+            loop
+            muted
+            playsInline
+            preload="metadata"
+            poster="/images/hero-desktop.jpg"
+            aria-label="Présentation Maison Kadora : fleurs, beauté et coffrets cadeaux"
+            className="h-full w-full object-contain"
+          >
+            <source src="/videos/hero.mp4" type="video/mp4" />
+          </video>
+        </div>
       </div>
     </section>
   )
