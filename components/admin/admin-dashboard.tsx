@@ -90,6 +90,7 @@ type AdminOrder = {
   items: Array<{
     productId: string
     productName: string
+    selectedImage: string
     unitPrice: number
     quantity: number
     lineTotal: number
@@ -742,12 +743,14 @@ export function AdminDashboard() {
                             {order.customerPhone}
                           </a>
                         </p>
-                        <p className="flex items-center gap-2 text-muted-foreground">
-                          <Mail className="size-4 shrink-0 text-primary" aria-hidden />
-                          <a href={`mailto:${order.customerEmail}`} className="hover:underline">
-                            {order.customerEmail}
-                          </a>
-                        </p>
+                        {order.customerEmail ? (
+                          <p className="flex items-center gap-2 text-muted-foreground">
+                            <Mail className="size-4 shrink-0 text-primary" aria-hidden />
+                            <a href={`mailto:${order.customerEmail}`} className="hover:underline">
+                              {order.customerEmail}
+                            </a>
+                          </p>
+                        ) : null}
                         <p className="flex items-start gap-2 text-muted-foreground">
                           <MapPin className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
                           <span>{order.deliveryAddress}</span>
@@ -761,15 +764,30 @@ export function AdminDashboard() {
 
                       <div className="rounded-xl border border-border bg-background p-3.5 text-sm">
                         <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                          Articles commandés
+                          Articles &amp; photos choisies
                         </p>
-                        <ul className="mt-2 space-y-1.5">
+                        <ul className="mt-2.5 space-y-2.5">
                           {order.items.map((item, idx) => (
-                            <li key={idx} className="flex justify-between gap-2 text-xs sm:text-sm">
-                              <span>
-                                {item.quantity} × {item.productName}
-                              </span>
-                              <span className="font-medium tabular-nums">
+                            <li key={idx} className="flex items-center justify-between gap-3 text-xs sm:text-sm">
+                              <div className="flex min-w-0 items-center gap-2.5">
+                                <div className="relative size-12 shrink-0 overflow-hidden rounded-md border border-accent/50 bg-muted">
+                                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                                  <img
+                                    src={item.selectedImage}
+                                    alt={item.productName}
+                                    className="h-full w-full object-cover"
+                                  />
+                                </div>
+                                <div className="min-w-0">
+                                  <p className="truncate font-medium text-foreground">
+                                    {item.quantity} × {item.productName}
+                                  </p>
+                                  <p className="text-[11px] text-muted-foreground">
+                                    Photo sélectionnée par le client
+                                  </p>
+                                </div>
+                              </div>
+                              <span className="shrink-0 font-medium tabular-nums">
                                 {formatPrice(item.lineTotal)}
                               </span>
                             </li>

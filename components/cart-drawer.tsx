@@ -29,10 +29,8 @@ export function CartDrawer() {
 
   const [step, setStep] = useState<'cart' | 'checkout' | 'confirmed'>('cart')
   const [customerName, setCustomerName] = useState('')
-  const [customerEmail, setCustomerEmail] = useState('')
   const [customerPhone, setCustomerPhone] = useState('')
   const [deliveryAddress, setDeliveryAddress] = useState('')
-  const [notes, setNotes] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
   const [confirmedOrder, setConfirmedOrder] = useState<{
@@ -57,11 +55,13 @@ export function CartDrawer() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           customerName,
-          customerEmail,
           customerPhone,
           deliveryAddress,
-          notes,
-          items: lines.map((line) => ({ id: line.product.id, qty: line.qty })),
+          items: lines.map((line) => ({
+            id: line.product.id,
+            qty: line.qty,
+            selectedImage: line.selectedImage,
+          })),
         }),
       })
 
@@ -82,10 +82,8 @@ export function CartDrawer() {
       })
       clearCart()
       setCustomerName('')
-      setCustomerEmail('')
       setCustomerPhone('')
       setDeliveryAddress('')
-      setNotes('')
       setStep('confirmed')
       void refreshCatalog()
     } catch {
@@ -163,8 +161,8 @@ export function CartDrawer() {
                 </span>
               </p>
               <p className="mt-1 max-w-[30ch] text-sm leading-relaxed text-muted-foreground">
-                Notre équipe vous contactera très rapidement par e-mail ou téléphone pour confirmer
-                le créneau de livraison.
+                Notre équipe vous contactera très rapidement par téléphone pour confirmer votre
+                livraison.
               </p>
               <Dialog.Close className={cn(primaryButtonClasses, 'mt-4 px-6')}>
                 Continuer mes achats
@@ -199,7 +197,7 @@ export function CartDrawer() {
 
                 <div>
                   <label htmlFor="order-name" className="mb-1.5 block text-xs font-medium text-foreground">
-                    Nom complet *
+                    Nom &amp; Prénom *
                   </label>
                   <input
                     id="order-name"
@@ -212,35 +210,19 @@ export function CartDrawer() {
                   />
                 </div>
 
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <div>
-                    <label htmlFor="order-email" className="mb-1.5 block text-xs font-medium text-foreground">
-                      E-mail *
-                    </label>
-                    <input
-                      id="order-email"
-                      type="email"
-                      required
-                      value={customerEmail}
-                      onChange={(e) => setCustomerEmail(e.target.value)}
-                      placeholder="nom@exemple.com"
-                      className={inputClasses}
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor="order-phone" className="mb-1.5 block text-xs font-medium text-foreground">
-                      Téléphone *
-                    </label>
-                    <input
-                      id="order-phone"
-                      type="tel"
-                      required
-                      value={customerPhone}
-                      onChange={(e) => setCustomerPhone(e.target.value)}
-                      placeholder="+221 77..."
-                      className={inputClasses}
-                    />
-                  </div>
+                <div>
+                  <label htmlFor="order-phone" className="mb-1.5 block text-xs font-medium text-foreground">
+                    Numéro de téléphone *
+                  </label>
+                  <input
+                    id="order-phone"
+                    type="tel"
+                    required
+                    value={customerPhone}
+                    onChange={(e) => setCustomerPhone(e.target.value)}
+                    placeholder="+221 77..."
+                    className={inputClasses}
+                  />
                 </div>
 
                 <div>
@@ -250,24 +232,10 @@ export function CartDrawer() {
                   <textarea
                     id="order-address"
                     required
-                    rows={2}
+                    rows={3}
                     value={deliveryAddress}
                     onChange={(e) => setDeliveryAddress(e.target.value)}
                     placeholder="Quartier, rue, repère de livraison…"
-                    className="w-full rounded-md border border-input bg-card px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/80 focus-visible:border-ring focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring/60"
-                  />
-                </div>
-
-                <div>
-                  <label htmlFor="order-notes" className="mb-1.5 block text-xs font-medium text-foreground">
-                    Mot cadeau ou instructions (optionnel)
-                  </label>
-                  <textarea
-                    id="order-notes"
-                    rows={2}
-                    value={notes}
-                    onChange={(e) => setNotes(e.target.value)}
-                    placeholder="Message pour la carte accompagnant le coffret…"
                     className="w-full rounded-md border border-input bg-card px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/80 focus-visible:border-ring focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring/60"
                   />
                 </div>
@@ -292,13 +260,13 @@ export function CartDrawer() {
           ) : (
             <>
               <ul className="flex-1 overflow-y-auto px-5 py-1 sm:px-6">
-                {lines.map(({ product, qty, lineTotal }, index) => (
+                {lines.map(({ key, product, selectedImage, qty, lineTotal }, index) => (
                   <li
-                    key={product.id}
+                    key={key}
                     className={cn('flex gap-4 py-4', index > 0 && 'border-t border-border')}
                   >
                     <div className="relative size-20 shrink-0 overflow-hidden rounded-md border border-border bg-muted">
-                      <Image src={product.image} alt="" fill sizes="80px" className="object-cover" />
+                      <Image src={selectedImage} alt={product.name} fill sizes="80px" className="object-cover" />
                     </div>
                     <div className="flex min-w-0 flex-1 flex-col">
                       <div className="flex items-start justify-between gap-2">
@@ -307,7 +275,7 @@ export function CartDrawer() {
                         </p>
                         <button
                           type="button"
-                          onClick={() => removeFromCart(product.id)}
+                          onClick={() => removeFromCart(key)}
                           aria-label={`Retirer ${product.name} du panier`}
                           className="-mt-1 inline-flex size-8 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-secondary hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                         >
@@ -321,7 +289,7 @@ export function CartDrawer() {
                         <div className="flex items-center rounded-md border border-input bg-card">
                           <button
                             type="button"
-                            onClick={() => setQty(product.id, qty - 1)}
+                            onClick={() => setQty(key, qty - 1)}
                             aria-label={`Diminuer la quantité de ${product.name}`}
                             className="flex size-8 items-center justify-center rounded-l-md text-foreground/80 transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-ring"
                           >
@@ -330,7 +298,7 @@ export function CartDrawer() {
                           <span className="w-7 text-center text-sm tabular-nums">{qty}</span>
                           <button
                             type="button"
-                            onClick={() => setQty(product.id, qty + 1)}
+                            onClick={() => setQty(key, qty + 1)}
                             disabled={qty >= Math.min(product.stock, MAX_CART_QTY)}
                             aria-label={`Augmenter la quantité de ${product.name}`}
                             className="flex size-8 items-center justify-center rounded-r-md text-foreground/80 transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-40"

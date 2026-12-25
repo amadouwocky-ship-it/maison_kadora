@@ -10,7 +10,7 @@ type OrderRow = RowDataPacket & {
   id: number
   order_number: string
   customer_name: string
-  customer_email: string
+  customer_email: string | null
   customer_phone: string
   delivery_address: string
   notes: string | null
@@ -23,6 +23,8 @@ type OrderItemRow = RowDataPacket & {
   order_id: number
   product_id: string
   product_name: string
+  selected_image: string | null
+  product_fallback_image: string | null
   unit_price: number
   quantity: number
   line_total: number
@@ -38,14 +40,18 @@ export async function GET() {
          ORDER BY created_at DESC`,
       ),
       query<OrderItemRow>(
-        `SELECT order_id, product_id, product_name, unit_price, quantity, line_total
-         FROM order_items`,
+        `SELECT oi.order_id, oi.product_id, oi.product_name, oi.selected_image,
+                p.image AS product_fallback_image,
+                oi.unit_price, oi.quantity, oi.line_total
+         FROM order_items oi
+         LEFT JOIN products p ON p.id = oi.product_id`,
       ),
     ])
 
     const itemsByOrder = new Map<number, Array<{
       productId: string
       productName: string
+      selectedImage: string
       unitPrice: number
       quantity: number
       lineTotal: number
@@ -57,6 +63,7 @@ export async function GET() {
       list.push({
         productId: item.product_id,
         productName: item.product_name,
+        selectedImage: item.selected_image || item.product_fallback_image || '/images/product-bouquet.png',
         unitPrice: Number(item.unit_price),
         quantity: Number(item.quantity),
         lineTotal: Number(item.line_total),
@@ -69,7 +76,7 @@ export async function GET() {
         id: Number(o.id),
         orderNumber: o.order_number,
         customerName: o.customer_name,
-        customerEmail: o.customer_email,
+        customerEmail: o.customer_email ?? '',
         customerPhone: o.customer_phone,
         deliveryAddress: o.delivery_address,
         notes: o.notes ?? '',

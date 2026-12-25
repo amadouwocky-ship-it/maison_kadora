@@ -28,7 +28,7 @@ export function ProductCard({ product }: { product: Product }) {
 
   function handleAdd() {
     if (outOfStock) return
-    addToCart(product.id)
+    addToCart(product.id, currentImage)
     setJustAdded(true)
     if (timerRef.current) window.clearTimeout(timerRef.current)
     timerRef.current = window.setTimeout(() => setJustAdded(false), 1800)
@@ -73,7 +73,7 @@ export function ProductCard({ product }: { product: Product }) {
                 setActiveIndex((prev) => (prev - 1 + gallery.length) % gallery.length)
               }
               aria-label={`Image précédente de ${product.name}`}
-              className="absolute top-1/2 left-2 z-10 flex size-7 -translate-y-1/2 items-center justify-center rounded-full bg-background/85 text-foreground opacity-0 shadow-xs backdrop-blur-sm transition-opacity group-hover:opacity-100 focus-visible:opacity-100"
+              className="absolute top-1/2 left-2 z-10 flex size-7 -translate-y-1/2 items-center justify-center rounded-full bg-background/85 text-foreground opacity-90 shadow-xs backdrop-blur-sm transition-opacity sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100"
             >
               <ChevronLeft className="size-4" aria-hidden />
             </button>
@@ -81,7 +81,7 @@ export function ProductCard({ product }: { product: Product }) {
               type="button"
               onClick={() => setActiveIndex((prev) => (prev + 1) % gallery.length)}
               aria-label={`Image suivante de ${product.name}`}
-              className="absolute top-1/2 right-2 z-10 flex size-7 -translate-y-1/2 items-center justify-center rounded-full bg-background/85 text-foreground opacity-0 shadow-xs backdrop-blur-sm transition-opacity group-hover:opacity-100 focus-visible:opacity-100"
+              className="absolute top-1/2 right-2 z-10 flex size-7 -translate-y-1/2 items-center justify-center rounded-full bg-background/85 text-foreground opacity-90 shadow-xs backdrop-blur-sm transition-opacity sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100"
             >
               <ChevronRight className="size-4" aria-hidden />
             </button>

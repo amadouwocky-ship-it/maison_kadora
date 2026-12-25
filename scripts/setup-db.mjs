@@ -114,7 +114,7 @@ async function main() {
         id BIGINT AUTO_INCREMENT PRIMARY KEY,
         order_number VARCHAR(32) NOT NULL UNIQUE,
         customer_name VARCHAR(160) NOT NULL,
-        customer_email VARCHAR(255) NOT NULL,
+        customer_email VARCHAR(255) NULL,
         customer_phone VARCHAR(64) NOT NULL,
         delivery_address TEXT NOT NULL,
         notes TEXT,
@@ -124,12 +124,15 @@ async function main() {
       )
     `)
 
+    await connection.query(`ALTER TABLE orders MODIFY COLUMN customer_email VARCHAR(255) NULL`)
+
     await connection.query(`
       CREATE TABLE IF NOT EXISTS order_items (
         id BIGINT AUTO_INCREMENT PRIMARY KEY,
         order_id BIGINT NOT NULL,
         product_id VARCHAR(64) NOT NULL,
         product_name VARCHAR(160) NOT NULL,
+        selected_image MEDIUMTEXT,
         unit_price INT NOT NULL,
         quantity INT NOT NULL,
         line_total INT NOT NULL,
@@ -137,6 +140,8 @@ async function main() {
         CONSTRAINT fk_order_items_order FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE
       )
     `)
+
+    await connection.query(`ALTER TABLE order_items ADD COLUMN IF NOT EXISTS selected_image MEDIUMTEXT`)
 
     await connection.query(`
       CREATE TABLE IF NOT EXISTS bespoke_requests (
@@ -156,13 +161,15 @@ async function main() {
       CREATE TABLE IF NOT EXISTS customers (
         id BIGINT AUTO_INCREMENT PRIMARY KEY,
         full_name VARCHAR(160) NOT NULL,
-        email VARCHAR(255) NOT NULL UNIQUE,
+        email VARCHAR(255) NULL UNIQUE,
         phone VARCHAR(64) NOT NULL,
         address TEXT,
         notes TEXT,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       )
     `)
+
+    await connection.query(`ALTER TABLE customers MODIFY COLUMN email VARCHAR(255) NULL`)
 
     console.log('Tables created successfully.')
 

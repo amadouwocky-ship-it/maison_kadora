@@ -23,7 +23,9 @@ export async function GET() {
               COUNT(o.id) AS orders_count,
               COALESCE(SUM(CASE WHEN o.status <> 'cancelled' THEN o.total_amount ELSE 0 END), 0) AS total_spent
        FROM customers c
-       LEFT JOIN orders o ON LOWER(o.customer_email) = LOWER(c.email)
+       LEFT JOIN orders o
+         ON o.customer_phone = c.phone
+         OR (c.email IS NOT NULL AND c.email <> '' AND LOWER(o.customer_email) = LOWER(c.email))
        GROUP BY c.id, c.full_name, c.email, c.phone, c.address, c.notes, c.created_at
        ORDER BY c.created_at DESC`,
     )
@@ -32,7 +34,7 @@ export async function GET() {
       customers: rows.map((r) => ({
         id: Number(r.id),
         fullName: r.full_name,
-        email: r.email,
+        email: r.email ?? '',
         phone: r.phone,
         address: r.address ?? '',
         notes: r.notes ?? '',

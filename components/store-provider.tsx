@@ -13,13 +13,20 @@ import type { Product, Universe } from '@/lib/catalog'
 
 export const MAX_CART_QTY = 20
 
-const CART_STORAGE_KEY = 'kadora_cart_v1'
+const CART_STORAGE_KEY = 'kadora_cart_v2'
 const WISHLIST_STORAGE_KEY = 'kadora_wishlist_v1'
 
-type CartEntry = { id: string; qty: number }
+type CartEntry = {
+  key: string
+  id: string
+  selectedImage: string
+  qty: number
+}
 
 export type CartLine = {
+  key: string
   product: Product
+  selectedImage: string
   qty: number
   lineTotal: number
 }
@@ -31,9 +38,9 @@ type StoreValue = {
   lines: CartLine[]
   cartCount: number
   cartTotal: number
-  addToCart: (id: string) => void
-  setQty: (id: string, qty: number) => void
-  removeFromCart: (id: string) => void
+  addToCart: (id: string, selectedImage?: string) => void
+  setQty: (key: string, qty: number) => void
+  removeFromCart: (key: string) => void
   clearCart: () => void
   cartOpen: boolean
   setCartOpen: (open: boolean) => void
@@ -55,6 +62,10 @@ export function useStore() {
     throw new Error('useStore doit être utilisé à l’intérieur d’un StoreProvider')
   }
   return store
+}
+
+function makeCartKey(id: string, selectedImage: string) {
+  return `${id}::${selectedImage}`
 }
 
 export function StoreProvider({
@@ -87,7 +98,9 @@ export function StoreProvider({
             parsed.filter(
               (item): item is CartEntry =>
                 Boolean(item) &&
+                typeof item.key === 'string' &&
                 typeof item.id === 'string' &&
+                typeof item.selectedImage === 'string' &&
                 typeof item.qty === 'number' &&
                 item.qty > 0,
             ),
@@ -152,18 +165,21 @@ export function StoreProvider({
   }, [])
 
   const addToCart = useCallback(
-    (id: string) => {
+    (id: string, selectedImage?: string) => {
       const product = productById.get(id)
       if (!product || product.stock <= 0) return
+      const chosenImage = selectedImage || product.image
+      const key = makeCartKey(id, chosenImage)
       const maxAllowed = Math.min(product.stock, MAX_CART_QTY)
+
       setEntries((current) => {
-        const existing = current.find((entry) => entry.id === id)
+        const existing = current.find((entry) => entry.key === key)
         if (existing) {
           return current.map((entry) =>
-            entry.id === id ? { ...entry, qty: Math.min(entry.qty + 1, maxAllowed) } : entry,
+            entry.key === key ? { ...entry, qty: Math.min(entry.qty + 1, maxAllowed) } : entry,
           )
         }
-        return [...current, { id, qty: 1 }]
+        return [...current, { key, id, selectedImage: chosenImage, qty: 1 }]
       })
       announce(`${product.name} ajouté au panier.`)
     },
@@ -171,28 +187,32 @@ export function StoreProvider({
   )
 
   const setQty = useCallback(
-    (id: string, qty: number) => {
-      const product = productById.get(id)
-      const maxAllowed = product ? Math.min(product.stock, MAX_CART_QTY) : MAX_CART_QTY
+    (key: string, qty: number) => {
       setEntries((current) => {
         if (qty <= 0) {
-          return current.filter((entry) => entry.id !== id)
+          return current.filter((entry) => entry.key !== key)
         }
-        return current.map((entry) =>
-          entry.id === id ? { ...entry, qty: Math.min(qty, maxAllowed) } : entry,
-        )
+        return current.map((entry) => {
+          if (entry.key !== key) return entry
+          const product = productById.get(entry.id)
+          const maxAllowed = product ? Math.min(product.stock, MAX_CART_QTY) : MAX_CART_QTY
+          return { ...entry, qty: Math.min(qty, maxAllowed) }
+        })
       })
     },
     [productById],
   )
 
   const removeFromCart = useCallback(
-    (id: string) => {
-      const product = productById.get(id)
-      setEntries((current) => current.filter((entry) => entry.id !== id))
-      if (product) {
-        announce(`${product.name} retiré du panier.`)
-      }
+    (key: string) => {
+      setEntries((current) => {
+        const target = current.find((entry) => entry.key === key)
+        if (target) {
+          const product = productById.get(target.id)
+          if (product) announce(`${product.name} retiré du panier.`)
+        }
+        return current.filter((entry) => entry.key !== key)
+      })
     },
     [announce, productById],
   )
@@ -220,7 +240,17 @@ export function StoreProvider({
     () =>
       entries.flatMap((entry) => {
         const product = productById.get(entry.id)
-        return product ? [{ product, qty: entry.qty, lineTotal: product.price * entry.qty }] : []
+        return product
+          ? [
+              {
+                key: entry.key,
+                product,
+                selectedImage: entry.selectedImage || product.image,
+                qty: entry.qty,
+                lineTotal: product.price * entry.qty,
+              },
+            ]
+          : []
       }),
     [entries, productById],
   )
