@@ -199,8 +199,8 @@ async function main() {
         'Kadora Sacs',
         'Sacs à main et pièces de maroquinerie élégantes pour sublimer chaque tenue.',
         'Des sacs raffinés pensés pour accompagner le quotidien comme les grandes occasions, à s’offrir ou à offrir.',
-        '/images/univers-box.png',
-        'Collection Kadora Sacs élégante',
+        '/images/univers-sacs.jpg',
+        'Sac à main et porte-cartes en cuir burgundy posés sur une pierre travertin',
         4,
       ],
       [
@@ -208,8 +208,8 @@ async function main() {
         'Kadora Bijoux',
         'Bijoux délicats et éclatants pour illuminer vos plus beaux moments.',
         'Colliers, bracelets et boucles finement choisis pour marquer un moment précieux et laisser un souvenir durable.',
-        '/images/product-parfum.png',
-        'Collection Kadora Bijoux',
+        '/images/univers-bijoux.jpg',
+        'Collier doré, bague et créoles perlées présentés sur un plateau en velours burgundy',
         5,
       ],
       [
@@ -217,8 +217,8 @@ async function main() {
         'Kadora Chaussures',
         'Chaussures alliant confort, allure et finitions soignées.',
         'Des paires élégantes sélectionnées pour marcher avec assurance et compléter vos tenues avec style.',
-        '/images/univers-beaute.png',
-        'Collection Kadora Chaussures',
+        '/images/univers-chaussures.jpg',
+        'Escarpins slingback burgundy et ivoire à boucles dorées',
         6,
       ],
       [
@@ -226,8 +226,8 @@ async function main() {
         'Kadora Textile',
         'Pièces textiles choisies avec soin : étoffes, tenues et accessoires.',
         'Des matières douces et des coupes soignées pour faire plaisir avec élégance en toute saison.',
-        '/images/sur-mesure.jpg',
-        'Collection Kadora Textile',
+        '/images/univers-textile.jpg',
+        'Écharpe burgundy et étoffes brodées couleur ivoire',
         7,
       ],
     ]
