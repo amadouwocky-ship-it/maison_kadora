@@ -6,6 +6,8 @@ import { useRouter } from 'next/navigation'
 import { useCallback, useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import {
   ArrowLeft,
+  BookOpen,
+  Calendar,
   FolderTree,
   ImagePlus,
   LayoutDashboard,
@@ -28,7 +30,7 @@ import { SalesChart, type SalesPoint } from '@/components/admin/sales-chart'
 import { formatPrice } from '@/lib/catalog'
 import { cn } from '@/lib/utils'
 
-type TabId = 'overview' | 'orders' | 'products' | 'categories' | 'clients'
+type TabId = 'overview' | 'orders' | 'products' | 'categories' | 'clients' | 'journal'
 
 type OverviewData = {
   kpis: {
@@ -99,6 +101,15 @@ type AdminOrder = {
   }>
 }
 
+type AdminJournal = {
+  id: number
+  title: string
+  category: string
+  content: string
+  entryDate: string
+  createdAt: string
+}
+
 const ORDER_STATUSES: Record<string, { label: string; className: string }> = {
   pending: { label: 'En attente', className: 'bg-accent/25 text-accent-foreground' },
   confirmed: { label: 'Confirmée', className: 'bg-secondary text-wine' },
@@ -162,6 +173,7 @@ export function AdminDashboard() {
   const [universes, setUniverses] = useState<AdminUniverse[]>([])
   const [customers, setCustomers] = useState<AdminCustomer[]>([])
   const [orders, setOrders] = useState<AdminOrder[]>([])
+  const [journals, setJournals] = useState<AdminJournal[]>([])
 
   // Product form state
   const [productFormOpen, setProductFormOpen] = useState(false)
@@ -196,6 +208,14 @@ export function AdminDashboard() {
   const [clAddress, setClAddress] = useState('')
   const [clNotes, setClNotes] = useState('')
 
+  // Journal form state
+  const [journalFormOpen, setJournalFormOpen] = useState(false)
+  const [editingJournalId, setEditingJournalId] = useState<number | null>(null)
+  const [jTitle, setJTitle] = useState('')
+  const [jCategory, setJCategory] = useState('Général')
+  const [jDate, setJDate] = useState(() => new Date().toISOString().slice(0, 10))
+  const [jContent, setJContent] = useState('')
+
   const notify = (type: 'ok' | 'err', text: string) => {
     setFeedback({ type, text })
     window.setTimeout(() => setFeedback(null), 4000)
@@ -204,12 +224,13 @@ export function AdminDashboard() {
   const loadAll = useCallback(async () => {
     setLoading(true)
     try {
-      const [ovRes, prRes, unRes, cuRes, orRes] = await Promise.all([
+      const [ovRes, prRes, unRes, cuRes, orRes, joRes] = await Promise.all([
         fetch('/api/admin/overview', { cache: 'no-store' }),
         fetch('/api/admin/products', { cache: 'no-store' }),
         fetch('/api/admin/universes', { cache: 'no-store' }),
         fetch('/api/admin/customers', { cache: 'no-store' }),
         fetch('/api/admin/orders', { cache: 'no-store' }),
+        fetch('/api/admin/journals', { cache: 'no-store' }),
       ])
 
       if (ovRes.ok) setOverview((await ovRes.json()) as OverviewData)
@@ -229,6 +250,10 @@ export function AdminDashboard() {
       if (orRes.ok) {
         const d = (await orRes.json()) as { orders: AdminOrder[] }
         setOrders(d.orders)
+      }
+      if (joRes.ok) {
+        const d = (await joRes.json()) as { journals: AdminJournal[] }
+        setJournals(d.journals)
       }
     } catch {
       notify('err', 'Erreur lors du chargement des données.')
@@ -490,6 +515,57 @@ export function AdminDashboard() {
     }
   }
 
+  // --- Journal handlers ---
+  function openNewJournal() {
+    setEditingJournalId(null)
+    setJTitle('')
+    setJCategory('Général')
+    setJDate(new Date().toISOString().slice(0, 10))
+    setJContent('')
+    setJournalFormOpen(true)
+  }
+
+  function openEditJournal(j: AdminJournal) {
+    setEditingJournalId(j.id)
+    setJTitle(j.title)
+    setJCategory(j.category)
+    setJDate(j.entryDate)
+    setJContent(j.content)
+    setJournalFormOpen(true)
+  }
+
+  async function saveJournal(e: FormEvent) {
+    e.preventDefault()
+    const method = editingJournalId ? 'PATCH' : 'POST'
+    const res = await fetch('/api/admin/journals', {
+      method,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        id: editingJournalId ?? undefined,
+        title: jTitle,
+        category: jCategory,
+        entryDate: jDate,
+        content: jContent,
+      }),
+    })
+    const data = (await res.json()) as { error?: string }
+    if (!res.ok) {
+      notify('err', data.error || 'Erreur lors de la sauvegarde.')
+      return
+    }
+    setJournalFormOpen(false)
+    notify('ok', editingJournalId ? 'Note modifiée.' : 'Note ajoutée au journal.')
+    void loadAll()
+  }
+
+  async function deleteJournal(id: number) {
+    const res = await fetch(`/api/admin/journals?id=${id}`, { method: 'DELETE' })
+    if (res.ok) {
+      notify('ok', 'Note supprimée.')
+      void loadAll()
+    }
+  }
+
   async function handleLockAdmin() {
     await fetch('/api/admin/auth', { method: 'DELETE' })
     router.refresh()
@@ -503,6 +579,7 @@ export function AdminDashboard() {
     { id: 'products', label: 'Produits', icon: Package, count: products.length },
     { id: 'categories', label: 'Catégories', icon: FolderTree, count: universes.length },
     { id: 'clients', label: 'Clients', icon: Users, count: customers.length },
+    { id: 'journal', label: 'Journal', icon: BookOpen, count: journals.length },
   ]
 
   return (
@@ -1368,6 +1445,158 @@ export function AdminDashboard() {
                       <button
                         type="button"
                         onClick={() => void deleteClient(c.id)}
+                        className="inline-flex h-8 items-center gap-1 rounded-md border border-border px-2.5 text-xs text-destructive hover:bg-destructive/10"
+                      >
+                        <Trash2 className="size-3.5" aria-hidden />
+                        Supprimer
+                      </button>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
+          </div>
+        ) : null}
+
+        {/* Tab: Journal */}
+        {tab === 'journal' ? (
+          <div className="mt-6 space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className="font-serif text-2xl text-wine">Journal &amp; Notes de bord</h2>
+              <button type="button" onClick={openNewJournal} className={primaryBtn}>
+                <Plus className="size-4" aria-hidden />
+                Nouvelle note
+              </button>
+            </div>
+
+            {journalFormOpen ? (
+              <form
+                onSubmit={saveJournal}
+                className="rounded-2xl border border-accent/60 bg-card p-5 shadow-sm"
+              >
+                <div className="flex items-center justify-between">
+                  <h3 className="font-serif text-lg text-wine">
+                    {editingJournalId ? 'Modifier la note' : 'Écrire dans le journal'}
+                  </h3>
+                  <button
+                    type="button"
+                    onClick={() => setJournalFormOpen(false)}
+                    aria-label="Fermer le formulaire"
+                  >
+                    <X className="size-5 text-muted-foreground" />
+                  </button>
+                </div>
+                <div className="mt-4 grid gap-3 sm:grid-cols-3">
+                  <div className="sm:col-span-2">
+                    <label className="mb-1 block text-xs font-medium">Titre *</label>
+                    <input
+                      required
+                      value={jTitle}
+                      onChange={(e) => setJTitle(e.target.value)}
+                      placeholder="Ex. Bilan journée, commande spéciale, réassort…"
+                      className={inputClasses}
+                    />
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <div>
+                      <label className="mb-1 block text-xs font-medium">Catégorie</label>
+                      <select
+                        value={jCategory}
+                        onChange={(e) => setJCategory(e.target.value)}
+                        className={inputClasses}
+                      >
+                        <option value="Général">Général</option>
+                        <option value="Ventes">Ventes</option>
+                        <option value="Stock">Stock</option>
+                        <option value="Fournisseurs">Fournisseurs</option>
+                        <option value="Idées">Idées</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="mb-1 block text-xs font-medium">Date</label>
+                      <input
+                        type="date"
+                        required
+                        value={jDate}
+                        onChange={(e) => setJDate(e.target.value)}
+                        className={inputClasses}
+                      />
+                    </div>
+                  </div>
+                  <div className="sm:col-span-3">
+                    <label className="mb-1 block text-xs font-medium">Contenu de la note *</label>
+                    <textarea
+                      required
+                      rows={5}
+                      value={jContent}
+                      onChange={(e) => setJContent(e.target.value)}
+                      placeholder="Écrivez vos observations, tâches du jour, dépenses ou rappels…"
+                      className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                    />
+                  </div>
+                </div>
+                <div className="mt-4 flex justify-end gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setJournalFormOpen(false)}
+                    className="h-10 rounded-md border border-input px-4 text-sm"
+                  >
+                    Annuler
+                  </button>
+                  <button type="submit" className={primaryBtn}>
+                    Enregistrer
+                  </button>
+                </div>
+              </form>
+            ) : null}
+
+            {journals.length === 0 ? (
+              <div className="rounded-2xl border border-dashed border-input bg-card p-10 text-center text-sm text-muted-foreground">
+                Aucune note dans votre journal pour le moment. Cliquez sur « Nouvelle note » pour
+                commencer.
+              </div>
+            ) : (
+              <div className="grid gap-4 md:grid-cols-2">
+                {journals.map((j) => (
+                  <article
+                    key={j.id}
+                    className="flex flex-col rounded-2xl border border-accent/50 bg-card p-5"
+                  >
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <div>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="rounded-full bg-secondary px-2.5 py-0.5 text-[11px] font-medium text-wine">
+                            {j.category}
+                          </span>
+                          <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
+                            <Calendar className="size-3.5" aria-hidden />
+                            {new Date(`${j.entryDate}T00:00:00`).toLocaleDateString('fr-FR', {
+                              day: '2-digit',
+                              month: 'long',
+                              year: 'numeric',
+                            })}
+                          </span>
+                        </div>
+                        <h3 className="mt-2 font-serif text-lg text-wine">{j.title}</h3>
+                      </div>
+                    </div>
+
+                    <p className="mt-2.5 flex-1 whitespace-pre-line text-sm leading-relaxed text-foreground/85">
+                      {j.content}
+                    </p>
+
+                    <div className="mt-4 flex gap-2 border-t border-border pt-3">
+                      <button
+                        type="button"
+                        onClick={() => openEditJournal(j)}
+                        className="inline-flex h-8 items-center gap-1 rounded-md border border-border px-2.5 text-xs hover:bg-secondary"
+                      >
+                        <Pencil className="size-3.5" aria-hidden />
+                        Modifier
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => void deleteJournal(j.id)}
                         className="inline-flex h-8 items-center gap-1 rounded-md border border-border px-2.5 text-xs text-destructive hover:bg-destructive/10"
                       >
                         <Trash2 className="size-3.5" aria-hidden />

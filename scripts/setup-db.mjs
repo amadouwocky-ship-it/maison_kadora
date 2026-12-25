@@ -171,6 +171,18 @@ async function main() {
 
     await connection.query(`ALTER TABLE customers MODIFY COLUMN email VARCHAR(255) NULL`)
 
+    await connection.query(`
+      CREATE TABLE IF NOT EXISTS admin_journals (
+        id BIGINT AUTO_INCREMENT PRIMARY KEY,
+        title VARCHAR(200) NOT NULL,
+        category VARCHAR(64) NOT NULL DEFAULT 'Général',
+        content TEXT NOT NULL,
+        entry_date DATE NOT NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+      )
+    `)
+
     console.log('Tables created successfully.')
 
     const universes = [
