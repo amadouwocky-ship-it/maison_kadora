@@ -10,7 +10,8 @@ import { TrustBar } from '@/components/trust-bar'
 import { Universes } from '@/components/universes'
 import type { Product, Universe } from '@/lib/catalog'
 import { getProducts, getUniverses } from '@/lib/catalog-db'
-import { DEFAULT_SITE_SETTINGS, getSiteSettings } from '@/lib/settings-db'
+import { DEFAULT_SITE_SETTINGS } from '@/lib/settings'
+import { getSiteSettings } from '@/lib/settings-db'
 
 export const dynamic = 'force-dynamic'
 

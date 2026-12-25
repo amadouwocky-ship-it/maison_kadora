@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { isAdminAuthenticated } from '@/lib/admin-auth'
 import { query } from '@/lib/db'
-import { DEFAULT_SITE_SETTINGS, getSiteSettings } from '@/lib/settings-db'
+import { DEFAULT_SITE_SETTINGS } from '@/lib/settings'
+import { getSiteSettings } from '@/lib/settings-db'
 
 export const dynamic = 'force-dynamic'
 

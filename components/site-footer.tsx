@@ -11,7 +11,7 @@ import {
   TikTokIcon,
 } from '@/components/social-icons'
 import type { Universe } from '@/lib/catalog'
-import { DEFAULT_SITE_SETTINGS, type SiteSettings } from '@/lib/settings-db'
+import { DEFAULT_SITE_SETTINGS, type SiteSettings } from '@/lib/settings'
 import { cn } from '@/lib/utils'
 
 const navigationLinks = [
