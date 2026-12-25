@@ -64,8 +64,8 @@ export function SiteFooter({
   ]
 
   return (
-    <footer id="contact" className="bg-background pb-4 sm:px-6 sm:pb-8 lg:px-8">
-      <div className="mx-auto w-full max-w-6xl overflow-hidden border-t-2 border-accent bg-wine px-5 py-10 text-primary-foreground shadow-sm sm:rounded-b-2xl sm:px-10 sm:py-14">
+    <footer id="contact" className="border-t-2 border-accent bg-wine text-primary-foreground">
+      <div className="mx-auto w-full max-w-6xl px-5 py-10 sm:px-6 sm:py-14 lg:px-8">
         {/* Mobile brand header */}
         <div className="flex flex-col items-center text-center md:hidden">
           <BrandMark tone="light" />
