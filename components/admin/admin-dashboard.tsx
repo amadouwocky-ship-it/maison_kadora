@@ -531,11 +531,11 @@ export function AdminDashboard() {
             <button
               type="button"
               onClick={() => void handleLockAdmin()}
-              aria-label="Verrouiller l’administration"
+              aria-label="Se déconnecter de l’administration"
               className="inline-flex h-9 items-center gap-1.5 rounded-md border border-border bg-card px-3 text-xs font-medium text-foreground transition-colors hover:bg-secondary sm:text-sm"
             >
               <Lock className="size-4" aria-hidden />
-              <span className="hidden sm:inline">Verrouiller</span>
+              <span className="hidden sm:inline">Déconnexion</span>
             </button>
             <Link
               href="/"

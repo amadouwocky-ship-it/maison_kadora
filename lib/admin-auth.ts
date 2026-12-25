@@ -24,8 +24,7 @@ export function verifyAdminPin(pin: string): boolean {
 }
 
 export function createAdminSessionValue(): string {
-  const exp = Date.now() + 7 * 24 * 60 * 60 * 1000
-  const payload = String(exp)
+  const payload = 'kadora-admin-active'
   const sig = signPayload(payload)
   return `${payload}.${sig}`
 }
@@ -35,8 +34,7 @@ export function verifyAdminSessionValue(value: string | undefined): boolean {
   const parts = value.split('.')
   if (parts.length !== 2) return false
   const [payload, sig] = parts
-  const exp = Number(payload)
-  if (!Number.isFinite(exp) || Date.now() > exp) return false
+  if (payload !== 'kadora-admin-active') return false
 
   const expectedSig = signPayload(payload)
   const a = Buffer.from(sig, 'utf8')
