@@ -24,6 +24,10 @@ const universeLinks = [
   { href: '#univers', label: 'Kadora Bouquet' },
   { href: '#univers', label: 'Kadora Beauté' },
   { href: '#univers', label: 'Kadora Box' },
+  { href: '#univers', label: 'Kadora Sacs' },
+  { href: '#univers', label: 'Kadora Bijoux' },
+  { href: '#univers', label: 'Kadora Chaussures' },
+  { href: '#univers', label: 'Kadora Textile' },
 ]
 
 const socialLinks = [

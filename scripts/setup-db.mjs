@@ -194,6 +194,42 @@ async function main() {
         'Coffret cadeau burgundy ouvert, doublé de satin crème et rempli de douceurs',
         3,
       ],
+      [
+        'sacs',
+        'Kadora Sacs',
+        'Sacs à main et pièces de maroquinerie élégantes pour sublimer chaque tenue.',
+        'Des sacs raffinés pensés pour accompagner le quotidien comme les grandes occasions, à s’offrir ou à offrir.',
+        '/images/univers-box.png',
+        'Collection Kadora Sacs élégante',
+        4,
+      ],
+      [
+        'bijoux',
+        'Kadora Bijoux',
+        'Bijoux délicats et éclatants pour illuminer vos plus beaux moments.',
+        'Colliers, bracelets et boucles finement choisis pour marquer un moment précieux et laisser un souvenir durable.',
+        '/images/product-parfum.png',
+        'Collection Kadora Bijoux',
+        5,
+      ],
+      [
+        'chaussures',
+        'Kadora Chaussures',
+        'Chaussures alliant confort, allure et finitions soignées.',
+        'Des paires élégantes sélectionnées pour marcher avec assurance et compléter vos tenues avec style.',
+        '/images/univers-beaute.png',
+        'Collection Kadora Chaussures',
+        6,
+      ],
+      [
+        'textile',
+        'Kadora Textile',
+        'Pièces textiles choisies avec soin : étoffes, tenues et accessoires.',
+        'Des matières douces et des coupes soignées pour faire plaisir avec élégance en toute saison.',
+        '/images/sur-mesure.jpg',
+        'Collection Kadora Textile',
+        7,
+      ],
     ]
 
     for (const u of universes) {
