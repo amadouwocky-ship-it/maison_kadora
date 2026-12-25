@@ -57,12 +57,14 @@ async function main() {
         id VARCHAR(64) PRIMARY KEY,
         name VARCHAR(120) NOT NULL,
         description TEXT NOT NULL,
-        image VARCHAR(255) NOT NULL,
+        image MEDIUMTEXT NOT NULL,
         image_alt VARCHAR(255) NOT NULL,
         sort_order INT NOT NULL DEFAULT 0,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       )
     `)
+
+    await connection.query(`ALTER TABLE universes MODIFY COLUMN image MEDIUMTEXT NOT NULL`)
 
     await connection.query(`
       CREATE TABLE IF NOT EXISTS products (

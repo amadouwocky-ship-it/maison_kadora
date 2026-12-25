@@ -109,16 +109,6 @@ const inputClasses =
 const primaryBtn =
   'inline-flex h-10 items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-wine disabled:opacity-60'
 
-const IMAGE_PRESETS = [
-  '/images/product-bouquet.png',
-  '/images/product-rituel.png',
-  '/images/product-prestige.png',
-  '/images/product-parfum.png',
-  '/images/univers-bouquet.png',
-  '/images/univers-beaute.png',
-  '/images/univers-box.png',
-]
-
 async function readAndCompressImage(file: File): Promise<string> {
   const dataUrl = await new Promise<string>((resolve, reject) => {
     const reader = new FileReader()
@@ -186,8 +176,10 @@ export function AdminDashboard() {
   const [editingCatId, setEditingCatId] = useState<string | null>(null)
   const [cName, setCName] = useState('')
   const [cDescription, setCDescription] = useState('')
-  const [cImage, setCImage] = useState('/images/univers-box.png')
+  const [cImage, setCImage] = useState('')
   const [cSortOrder, setCSortOrder] = useState('1')
+  const [readingCatImage, setReadingCatImage] = useState(false)
+  const catFileInputRef = useRef<HTMLInputElement>(null)
 
   // Client form state
   const [clientFormOpen, setClientFormOpen] = useState(false)
@@ -342,7 +334,7 @@ export function AdminDashboard() {
     setEditingCatId(null)
     setCName('')
     setCDescription('')
-    setCImage('/images/univers-box.png')
+    setCImage('')
     setCSortOrder(String(universes.length + 1))
     setCatFormOpen(true)
   }
@@ -356,8 +348,28 @@ export function AdminDashboard() {
     setCatFormOpen(true)
   }
 
+  async function handleCategoryFileChange(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (!file) return
+
+    setReadingCatImage(true)
+    try {
+      const encoded = await readAndCompressImage(file)
+      setCImage(encoded)
+    } catch {
+      notify('err', 'Impossible de lire l’image sélectionnée.')
+    } finally {
+      setReadingCatImage(false)
+    }
+  }
+
   async function saveCategory(e: FormEvent) {
     e.preventDefault()
+    if (!cImage) {
+      notify('err', 'Veuillez choisir une image pour la catégorie.')
+      return
+    }
     const method = editingCatId ? 'PATCH' : 'POST'
     const res = await fetch('/api/admin/universes', {
       method,
@@ -1035,13 +1047,35 @@ export function AdminDashboard() {
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs font-medium">Image (chemin ou URL)</label>
+                    <label className="mb-1.5 block text-xs font-medium">Image de la catégorie *</label>
                     <input
-                      value={cImage}
-                      onChange={(e) => setCImage(e.target.value)}
-                      list="kadora-image-presets"
-                      className={inputClasses}
+                      ref={catFileInputRef}
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => void handleCategoryFileChange(e)}
+                      className="sr-only"
                     />
+                    <div className="flex items-center gap-3">
+                      <button
+                        type="button"
+                        onClick={() => catFileInputRef.current?.click()}
+                        disabled={readingCatImage}
+                        className="inline-flex h-10 items-center gap-2 rounded-md border border-accent bg-background px-4 text-sm font-medium text-wine transition-colors hover:bg-secondary disabled:opacity-60"
+                      >
+                        <ImagePlus className="size-4" aria-hidden />
+                        {readingCatImage
+                          ? 'Chargement…'
+                          : cImage
+                            ? 'Changer l’image'
+                            : 'Choisir une image'}
+                      </button>
+                      {cImage ? (
+                        <div className="relative size-12 shrink-0 overflow-hidden rounded-lg border border-border bg-muted">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={cImage} alt="Aperçu catégorie" className="h-full w-full object-cover" />
+                        </div>
+                      ) : null}
+                    </div>
                   </div>
                   <div className="sm:col-span-2">
                     <label className="mb-1 block text-xs font-medium">Description *</label>
