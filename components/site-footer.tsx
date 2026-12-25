@@ -4,7 +4,12 @@ import Link from 'next/link'
 import { useState } from 'react'
 import { Mail, Minus, Phone, Plus } from 'lucide-react'
 import { BrandMark } from '@/components/brand-mark'
-import { FacebookIcon, InstagramIcon, PinterestIcon } from '@/components/social-icons'
+import {
+  FacebookIcon,
+  InstagramIcon,
+  SnapchatIcon,
+  TikTokIcon,
+} from '@/components/social-icons'
 import { cn } from '@/lib/utils'
 
 const navigationLinks = [
@@ -22,9 +27,11 @@ const universeLinks = [
 ]
 
 const socialLinks = [
-  { href: 'https://www.instagram.com/', label: 'Maison Kadora sur Instagram', Icon: InstagramIcon },
-  { href: 'https://www.facebook.com/', label: 'Maison Kadora sur Facebook', Icon: FacebookIcon },
-  { href: 'https://www.pinterest.com/', label: 'Maison Kadora sur Pinterest', Icon: PinterestIcon },
+  { href: 'https://www.facebook.com/', label: 'Maison Kadora sur Facebook', Icon: FacebookIcon, external: true },
+  { href: 'https://www.instagram.com/', label: 'Maison Kadora sur Instagram', Icon: InstagramIcon, external: true },
+  { href: 'https://www.snapchat.com/', label: 'Maison Kadora sur Snapchat', Icon: SnapchatIcon, external: true },
+  { href: 'mailto:service@kadora.com', label: 'Envoyer un e-mail à Maison Kadora', Icon: Mail, external: false },
+  { href: 'https://www.tiktok.com/', label: 'Maison Kadora sur TikTok', Icon: TikTokIcon, external: true },
 ]
 
 const footerHeadingClasses = 'text-sm font-semibold tracking-wide text-primary-foreground'
@@ -145,13 +152,13 @@ export function SiteFooter() {
 
         {/* Mobile centered social icons */}
         <ul className="mt-6 flex items-center justify-center gap-3 md:hidden" aria-label="Réseaux sociaux">
-          {socialLinks.map(({ href, label, Icon }) => (
+          {socialLinks.map(({ href, label, Icon, external }) => (
             <li key={label}>
               <a
                 href={href}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`${label} (nouvel onglet)`}
+                target={external ? '_blank' : undefined}
+                rel={external ? 'noopener noreferrer' : undefined}
+                aria-label={external ? `${label} (nouvel onglet)` : label}
                 className="inline-flex size-9 items-center justify-center rounded-full border border-primary-foreground/25 text-primary-foreground/85 transition-colors hover:border-accent hover:text-accent"
               >
                 <Icon className="size-4" />
@@ -231,13 +238,13 @@ export function SiteFooter() {
             </ul>
 
             <ul className="mt-5 flex items-center gap-2" aria-label="Réseaux sociaux">
-              {socialLinks.map(({ href, label, Icon }) => (
+              {socialLinks.map(({ href, label, Icon, external }) => (
                 <li key={label}>
                   <a
                     href={href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`${label} (nouvel onglet)`}
+                    target={external ? '_blank' : undefined}
+                    rel={external ? 'noopener noreferrer' : undefined}
+                    aria-label={external ? `${label} (nouvel onglet)` : label}
                     className="inline-flex size-9 items-center justify-center rounded-full border border-primary-foreground/25 text-primary-foreground/85 transition-colors hover:border-accent hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                   >
                     <Icon className="size-4" />
