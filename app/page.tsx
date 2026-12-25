@@ -8,12 +8,20 @@ import { StoreProvider } from '@/components/store-provider'
 import { BespokeBanner } from '@/components/sur-mesure'
 import { TrustBar } from '@/components/trust-bar'
 import { Universes } from '@/components/universes'
+import type { Product, Universe } from '@/lib/catalog'
 import { getProducts, getUniverses } from '@/lib/catalog-db'
 
 export const dynamic = 'force-dynamic'
 
 export default async function HomePage() {
-  const [universes, products] = await Promise.all([getUniverses(), getProducts()])
+  let universes: Universe[] = []
+  let products: Product[] = []
+
+  try {
+    ;[universes, products] = await Promise.all([getUniverses(), getProducts()])
+  } catch (error) {
+    console.error('HomePage TiDB fetch error:', error)
+  }
 
   return (
     <StoreProvider initialUniverses={universes} initialProducts={products}>

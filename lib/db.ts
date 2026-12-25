@@ -28,6 +28,7 @@ function getPoolConfig(): mysql.PoolOptions {
     connectionLimit: 10,
     maxIdle: 5,
     idleTimeout: 60000,
+    connectTimeout: 8000,
     enableKeepAlive: true,
     ssl: {
       minVersion: 'TLSv1.2',
