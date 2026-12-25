@@ -1,5 +1,6 @@
 import type { RowDataPacket } from 'mysql2/promise'
 import { NextRequest, NextResponse } from 'next/server'
+import { isAdminAuthenticated } from '@/lib/admin-auth'
 import { query } from '@/lib/db'
 
 export const dynamic = 'force-dynamic'
@@ -17,6 +18,9 @@ type CustomerRow = RowDataPacket & {
 }
 
 export async function GET() {
+  if (!(await isAdminAuthenticated())) {
+    return NextResponse.json({ error: 'Non autorisé' }, { status: 401 })
+  }
   try {
     const rows = await query<CustomerRow>(
       `SELECT c.id, c.full_name, c.email, c.phone, c.address, c.notes, c.created_at,
@@ -50,6 +54,9 @@ export async function GET() {
 }
 
 export async function POST(request: NextRequest) {
+  if (!(await isAdminAuthenticated())) {
+    return NextResponse.json({ error: 'Non autorisé' }, { status: 401 })
+  }
   try {
     const body = (await request.json()) as {
       fullName?: string
@@ -87,6 +94,9 @@ export async function POST(request: NextRequest) {
 }
 
 export async function PATCH(request: NextRequest) {
+  if (!(await isAdminAuthenticated())) {
+    return NextResponse.json({ error: 'Non autorisé' }, { status: 401 })
+  }
   try {
     const body = (await request.json()) as {
       id?: number
@@ -124,6 +134,9 @@ export async function PATCH(request: NextRequest) {
 }
 
 export async function DELETE(request: NextRequest) {
+  if (!(await isAdminAuthenticated())) {
+    return NextResponse.json({ error: 'Non autorisé' }, { status: 401 })
+  }
   try {
     const { searchParams } = new URL(request.url)
     const id = Number(searchParams.get('id'))

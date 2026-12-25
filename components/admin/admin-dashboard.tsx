@@ -2,12 +2,14 @@
 
 import Image from 'next/image'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { useCallback, useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import {
   ArrowLeft,
   FolderTree,
   ImagePlus,
   LayoutDashboard,
+  Lock,
   Mail,
   MapPin,
   Package,
@@ -150,6 +152,7 @@ async function readAndCompressImage(file: File): Promise<string> {
 }
 
 export function AdminDashboard() {
+  const router = useRouter()
   const [tab, setTab] = useState<TabId>('overview')
   const [loading, setLoading] = useState(true)
   const [feedback, setFeedback] = useState<{ type: 'ok' | 'err'; text: string } | null>(null)
@@ -487,6 +490,11 @@ export function AdminDashboard() {
     }
   }
 
+  async function handleLockAdmin() {
+    await fetch('/api/admin/auth', { method: 'DELETE' })
+    router.refresh()
+  }
+
   const universeNameById = new Map(universes.map((u) => [u.id, u.name]))
 
   const tabs: Array<{ id: TabId; label: string; icon: typeof LayoutDashboard; count?: number }> = [
@@ -519,6 +527,15 @@ export function AdminDashboard() {
             >
               <RefreshCw className={cn('size-4', loading && 'animate-spin')} aria-hidden />
               <span className="hidden sm:inline">Actualiser</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => void handleLockAdmin()}
+              aria-label="Verrouiller l’administration"
+              className="inline-flex h-9 items-center gap-1.5 rounded-md border border-border bg-card px-3 text-xs font-medium text-foreground transition-colors hover:bg-secondary sm:text-sm"
+            >
+              <Lock className="size-4" aria-hidden />
+              <span className="hidden sm:inline">Verrouiller</span>
             </button>
             <Link
               href="/"

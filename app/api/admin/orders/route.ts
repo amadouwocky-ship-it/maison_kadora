@@ -1,5 +1,6 @@
 import type { RowDataPacket } from 'mysql2/promise'
 import { NextRequest, NextResponse } from 'next/server'
+import { isAdminAuthenticated } from '@/lib/admin-auth'
 import { query } from '@/lib/db'
 
 export const dynamic = 'force-dynamic'
@@ -31,6 +32,9 @@ type OrderItemRow = RowDataPacket & {
 }
 
 export async function GET() {
+  if (!(await isAdminAuthenticated())) {
+    return NextResponse.json({ error: 'Non autorisé' }, { status: 401 })
+  }
   try {
     const [orderRows, itemRows] = await Promise.all([
       query<OrderRow>(
@@ -93,6 +97,9 @@ export async function GET() {
 }
 
 export async function PATCH(request: NextRequest) {
+  if (!(await isAdminAuthenticated())) {
+    return NextResponse.json({ error: 'Non autorisé' }, { status: 401 })
+  }
   try {
     const body = (await request.json()) as { id?: number; status?: string }
     const id = Number(body.id)
@@ -111,6 +118,9 @@ export async function PATCH(request: NextRequest) {
 }
 
 export async function DELETE(request: NextRequest) {
+  if (!(await isAdminAuthenticated())) {
+    return NextResponse.json({ error: 'Non autorisé' }, { status: 401 })
+  }
   try {
     const { searchParams } = new URL(request.url)
     const id = Number(searchParams.get('id'))

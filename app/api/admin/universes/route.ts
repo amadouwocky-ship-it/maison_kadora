@@ -1,5 +1,6 @@
 import type { RowDataPacket } from 'mysql2/promise'
 import { NextRequest, NextResponse } from 'next/server'
+import { isAdminAuthenticated } from '@/lib/admin-auth'
 import { query } from '@/lib/db'
 
 export const dynamic = 'force-dynamic'
@@ -25,6 +26,9 @@ function slugify(value: string) {
 }
 
 export async function GET() {
+  if (!(await isAdminAuthenticated())) {
+    return NextResponse.json({ error: 'Non autorisé' }, { status: 401 })
+  }
   try {
     const rows = await query<UniverseRow>(
       'SELECT id, name, description, approach_phrase, image, image_alt, sort_order FROM universes ORDER BY sort_order ASC, name ASC',
@@ -50,6 +54,9 @@ export async function GET() {
 }
 
 export async function POST(request: NextRequest) {
+  if (!(await isAdminAuthenticated())) {
+    return NextResponse.json({ error: 'Non autorisé' }, { status: 401 })
+  }
   try {
     const body = (await request.json()) as {
       id?: string
@@ -93,6 +100,9 @@ export async function POST(request: NextRequest) {
 }
 
 export async function PATCH(request: NextRequest) {
+  if (!(await isAdminAuthenticated())) {
+    return NextResponse.json({ error: 'Non autorisé' }, { status: 401 })
+  }
   try {
     const body = (await request.json()) as {
       id?: string
@@ -139,6 +149,9 @@ export async function PATCH(request: NextRequest) {
 }
 
 export async function DELETE(request: NextRequest) {
+  if (!(await isAdminAuthenticated())) {
+    return NextResponse.json({ error: 'Non autorisé' }, { status: 401 })
+  }
   try {
     const { searchParams } = new URL(request.url)
     const id = searchParams.get('id')?.trim() || ''

@@ -1,5 +1,6 @@
 import type { RowDataPacket } from 'mysql2/promise'
 import { NextRequest, NextResponse } from 'next/server'
+import { isAdminAuthenticated } from '@/lib/admin-auth'
 import { getPool, query } from '@/lib/db'
 
 export const dynamic = 'force-dynamic'
@@ -42,6 +43,9 @@ function normalizeImages(images: unknown, fallbackImage?: string): string[] {
 }
 
 export async function GET() {
+  if (!(await isAdminAuthenticated())) {
+    return NextResponse.json({ error: 'Non autorisé' }, { status: 401 })
+  }
   try {
     const [rows, imageRows] = await Promise.all([
       query<ProductRow>(
@@ -87,6 +91,9 @@ export async function GET() {
 }
 
 export async function POST(request: NextRequest) {
+  if (!(await isAdminAuthenticated())) {
+    return NextResponse.json({ error: 'Non autorisé' }, { status: 401 })
+  }
   try {
     const body = (await request.json()) as {
       id?: string
@@ -164,6 +171,9 @@ export async function POST(request: NextRequest) {
 }
 
 export async function PATCH(request: NextRequest) {
+  if (!(await isAdminAuthenticated())) {
+    return NextResponse.json({ error: 'Non autorisé' }, { status: 401 })
+  }
   try {
     const body = (await request.json()) as {
       id?: string
@@ -237,6 +247,9 @@ export async function PATCH(request: NextRequest) {
 }
 
 export async function DELETE(request: NextRequest) {
+  if (!(await isAdminAuthenticated())) {
+    return NextResponse.json({ error: 'Non autorisé' }, { status: 401 })
+  }
   try {
     const { searchParams } = new URL(request.url)
     const id = searchParams.get('id')?.trim() || ''

@@ -1,5 +1,6 @@
 import type { RowDataPacket } from 'mysql2/promise'
 import { NextResponse } from 'next/server'
+import { isAdminAuthenticated } from '@/lib/admin-auth'
 import { query } from '@/lib/db'
 
 export const dynamic = 'force-dynamic'
@@ -40,6 +41,9 @@ const MONTH_LABELS = [
 ]
 
 export async function GET() {
+  if (!(await isAdminAuthenticated())) {
+    return NextResponse.json({ error: 'Non autorisé' }, { status: 401 })
+  }
   try {
     const currentYear = new Date().getFullYear()
     const previousYear = currentYear - 1
