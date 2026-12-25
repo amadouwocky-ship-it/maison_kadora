@@ -25,8 +25,8 @@ export default function MentionsLegalesPage() {
             service@kadora.com
           </a>{' '}
           —{' '}
-          <a href="tel:+221770000000" className="text-primary underline underline-offset-2">
-            +221 77 000 00 00
+          <a href="tel:+221330000000" className="text-primary underline underline-offset-2">
+            +221 33 000 00 00
           </a>
         </p>
       </section>

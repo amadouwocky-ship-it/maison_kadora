@@ -45,7 +45,7 @@ export function SiteFooter() {
     setOpenSection((prev) => (prev === section ? null : section))
 
   return (
-    <footer id="contact" className="bg-wine text-primary-foreground">
+    <footer id="contact" className="border-t-2 border-accent bg-wine text-primary-foreground">
       <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 sm:py-16 lg:px-8">
         {/* Mobile brand header */}
         <div className="flex flex-col items-center text-center md:hidden">
@@ -138,11 +138,11 @@ export function SiteFooter() {
                 </li>
                 <li>
                   <a
-                    href="tel:+221770000000"
+                    href="tel:+221330000000"
                     className={cn('inline-flex items-center gap-2.5', footerLinkClasses)}
                   >
                     <Phone className="size-4 shrink-0 text-accent" strokeWidth={1.6} aria-hidden />
-                    +221 77 000 00 00
+                    +221 33 000 00 00
                   </a>
                 </li>
               </ul>
@@ -151,7 +151,7 @@ export function SiteFooter() {
         </div>
 
         {/* Mobile centered social icons */}
-        <ul className="mt-6 flex items-center justify-center gap-3 md:hidden" aria-label="Réseaux sociaux">
+        <ul className="mt-6 flex items-center justify-center gap-4 md:hidden" aria-label="Réseaux sociaux">
           {socialLinks.map(({ href, label, Icon, external }) => (
             <li key={label}>
               <a
@@ -159,9 +159,9 @@ export function SiteFooter() {
                 target={external ? '_blank' : undefined}
                 rel={external ? 'noopener noreferrer' : undefined}
                 aria-label={external ? `${label} (nouvel onglet)` : label}
-                className="inline-flex size-9 items-center justify-center rounded-full border border-primary-foreground/25 text-primary-foreground/85 transition-colors hover:border-accent hover:text-accent"
+                className="inline-flex size-8 items-center justify-center rounded-md text-primary-foreground/85 transition-colors hover:text-accent"
               >
-                <Icon className="size-4" />
+                <Icon className="size-[18px]" />
               </a>
             </li>
           ))}
@@ -220,11 +220,11 @@ export function SiteFooter() {
               </li>
               <li>
                 <a
-                  href="tel:+221770000000"
+                  href="tel:+221330000000"
                   className={cn('inline-flex items-center gap-2.5', footerLinkClasses)}
                 >
                   <Phone className="size-4 shrink-0 text-accent" strokeWidth={1.6} aria-hidden />
-                  +221 77 000 00 00
+                  +221 33 000 00 00
                 </a>
               </li>
               <li>
@@ -237,7 +237,7 @@ export function SiteFooter() {
               </li>
             </ul>
 
-            <ul className="mt-5 flex items-center gap-2" aria-label="Réseaux sociaux">
+            <ul className="mt-5 flex items-center gap-3.5" aria-label="Réseaux sociaux">
               {socialLinks.map(({ href, label, Icon, external }) => (
                 <li key={label}>
                   <a
@@ -245,9 +245,9 @@ export function SiteFooter() {
                     target={external ? '_blank' : undefined}
                     rel={external ? 'noopener noreferrer' : undefined}
                     aria-label={external ? `${label} (nouvel onglet)` : label}
-                    className="inline-flex size-9 items-center justify-center rounded-full border border-primary-foreground/25 text-primary-foreground/85 transition-colors hover:border-accent hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                    className="inline-flex size-8 items-center justify-center rounded-md text-primary-foreground/85 transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                   >
-                    <Icon className="size-4" />
+                    <Icon className="size-[18px]" />
                   </a>
                 </li>
               ))}
