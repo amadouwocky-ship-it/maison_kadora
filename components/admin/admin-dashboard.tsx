@@ -646,26 +646,59 @@ export function AdminDashboard() {
                   {orders.slice(0, 5).map((order) => (
                     <li
                       key={order.id}
-                      className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm"
+                      className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between"
                     >
-                      <div>
-                        <p className="font-medium text-foreground">
-                          {order.orderNumber} — {order.customerName}
-                        </p>
-                        <p className="text-xs text-muted-foreground">
-                          {order.deliveryAddress} • {order.customerPhone}
-                        </p>
+                      <div className="space-y-1.5">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="font-serif text-base font-semibold text-wine">
+                            {order.customerName}
+                          </span>
+                          <span className="rounded bg-secondary px-2 py-0.5 text-[11px] font-medium text-foreground/80">
+                            {order.orderNumber}
+                          </span>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-foreground/85">
+                          <span className="inline-flex items-center gap-1.5">
+                            <MapPin className="size-3.5 text-primary" aria-hidden />
+                            {order.deliveryAddress}
+                          </span>
+                          <a
+                            href={`tel:${order.customerPhone}`}
+                            className="inline-flex items-center gap-1.5 font-medium text-primary underline underline-offset-2"
+                          >
+                            <Phone className="size-3.5" aria-hidden />
+                            {order.customerPhone}
+                          </a>
+                        </div>
+                        {order.items.length > 0 ? (
+                          <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                            {order.items.map((item, idx) => (
+                              <span
+                                key={idx}
+                                className="inline-flex items-center gap-1.5 rounded-md border border-border bg-background px-2 py-1 text-xs text-foreground"
+                              >
+                                {/* eslint-disable-next-line @next/next/no-img-element */}
+                                <img
+                                  src={item.selectedImage}
+                                  alt={item.productName}
+                                  className="size-5 rounded object-cover"
+                                />
+                                {item.quantity} × {item.productName}
+                              </span>
+                            ))}
+                          </div>
+                        ) : null}
                       </div>
-                      <div className="flex items-center gap-3">
+                      <div className="flex items-center justify-between gap-3 sm:justify-end">
                         <span
                           className={cn(
-                            'rounded-full px-2.5 py-0.5 text-xs font-medium',
+                            'rounded-full px-3 py-1 text-xs font-medium',
                             ORDER_STATUSES[order.status]?.className ?? 'bg-secondary',
                           )}
                         >
                           {ORDER_STATUSES[order.status]?.label ?? order.status}
                         </span>
-                        <span className="font-semibold text-wine">
+                        <span className="text-base font-semibold text-wine">
                           {formatPrice(order.totalAmount)}
                         </span>
                       </div>
