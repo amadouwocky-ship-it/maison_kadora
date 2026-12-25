@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useState } from 'react'
-import { Mail, Minus, Phone, Plus } from 'lucide-react'
+import { HelpCircle, Mail, Minus, Phone, Plus } from 'lucide-react'
 import { BrandMark } from '@/components/brand-mark'
 import {
   FacebookIcon,
@@ -49,8 +49,8 @@ export function SiteFooter() {
     setOpenSection((prev) => (prev === section ? null : section))
 
   return (
-    <footer id="contact" className="border-t-2 border-accent bg-wine text-primary-foreground">
-      <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 sm:py-16 lg:px-8">
+    <footer id="contact" className="bg-background pb-4 sm:px-6 sm:pb-8 lg:px-8">
+      <div className="mx-auto w-full max-w-6xl overflow-hidden border-t-2 border-accent bg-wine px-5 py-10 text-primary-foreground shadow-sm sm:rounded-b-2xl sm:px-10 sm:py-14">
         {/* Mobile brand header */}
         <div className="flex flex-col items-center text-center md:hidden">
           <BrandMark tone="light" />
@@ -234,8 +234,9 @@ export function SiteFooter() {
               <li>
                 <a
                   href="mailto:service@kadora.com?subject=Question%20fr%C3%A9quente"
-                  className={footerLinkClasses}
+                  className={cn('inline-flex items-center gap-2.5', footerLinkClasses)}
                 >
+                  <HelpCircle className="size-4 shrink-0 text-accent" strokeWidth={1.6} aria-hidden />
                   FAQ
                 </a>
               </li>
