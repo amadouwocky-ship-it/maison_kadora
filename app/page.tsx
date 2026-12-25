@@ -10,15 +10,21 @@ import { TrustBar } from '@/components/trust-bar'
 import { Universes } from '@/components/universes'
 import type { Product, Universe } from '@/lib/catalog'
 import { getProducts, getUniverses } from '@/lib/catalog-db'
+import { DEFAULT_SITE_SETTINGS, getSiteSettings } from '@/lib/settings-db'
 
 export const dynamic = 'force-dynamic'
 
 export default async function HomePage() {
   let universes: Universe[] = []
   let products: Product[] = []
+  let settings = DEFAULT_SITE_SETTINGS
 
   try {
-    ;[universes, products] = await Promise.all([getUniverses(), getProducts()])
+    ;[universes, products, settings] = await Promise.all([
+      getUniverses(),
+      getProducts(),
+      getSiteSettings(),
+    ])
   } catch (error) {
     console.error('HomePage TiDB fetch error:', error)
   }
@@ -28,14 +34,17 @@ export default async function HomePage() {
       <div className="flex min-h-dvh flex-col bg-background">
         <SiteHeader />
         <main className="flex-1">
-          <Hero />
+          <Hero
+            desktopImage={settings.heroDesktopImage}
+            mobileVideo={settings.heroMobileVideo}
+          />
           <Universes universes={universes} />
           <NewArrivals />
           <BespokeBanner />
           <TrustBar />
           <Newsletter />
         </main>
-        <SiteFooter />
+        <SiteFooter settings={settings} universes={universes} />
         <CartDrawer />
       </div>
     </StoreProvider>

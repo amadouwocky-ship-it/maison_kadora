@@ -183,6 +183,31 @@ async function main() {
       )
     `)
 
+    await connection.query(`
+      CREATE TABLE IF NOT EXISTS site_settings (
+        setting_key VARCHAR(64) PRIMARY KEY,
+        setting_value MEDIUMTEXT NOT NULL,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+      )
+    `)
+
+    const defaultSettings = [
+      ['phone', '+221 33 000 00 00'],
+      ['email', 'service@kadora.com'],
+      ['facebook_url', 'https://www.facebook.com/'],
+      ['instagram_url', 'https://www.instagram.com/'],
+      ['snapchat_url', 'https://www.snapchat.com/'],
+      ['tiktok_url', 'https://www.tiktok.com/'],
+      ['hero_desktop_image', '/images/hero-desktop.jpg'],
+      ['hero_mobile_video', '/videos/hero.mp4'],
+    ]
+    for (const [k, v] of defaultSettings) {
+      await connection.execute(
+        `INSERT IGNORE INTO site_settings (setting_key, setting_value) VALUES (?, ?)`,
+        [k, v],
+      )
+    }
+
     console.log('Tables created successfully.')
 
     const universes = [

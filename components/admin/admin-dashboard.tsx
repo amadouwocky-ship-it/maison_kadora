@@ -19,10 +19,12 @@ import {
   Phone,
   Plus,
   RefreshCw,
+  Settings,
   ShoppingBag,
   Star,
   Trash2,
   Users,
+  Video,
   X,
 } from 'lucide-react'
 import { BrandMark } from '@/components/brand-mark'
@@ -30,7 +32,7 @@ import { SalesChart, type SalesPoint } from '@/components/admin/sales-chart'
 import { formatPrice } from '@/lib/catalog'
 import { cn } from '@/lib/utils'
 
-type TabId = 'overview' | 'orders' | 'products' | 'categories' | 'clients' | 'journal'
+type TabId = 'overview' | 'orders' | 'products' | 'categories' | 'clients' | 'journal' | 'settings'
 
 type OverviewData = {
   kpis: {
@@ -216,6 +218,19 @@ export function AdminDashboard() {
   const [jDate, setJDate] = useState(() => new Date().toISOString().slice(0, 10))
   const [jContent, setJContent] = useState('')
 
+  // Store settings state ("Ma Boutique")
+  const [sPhone, setSPhone] = useState('+221 33 000 00 00')
+  const [sEmail, setSEmail] = useState('service@kadora.com')
+  const [sFacebook, setSFacebook] = useState('https://www.facebook.com/')
+  const [sInstagram, setSInstagram] = useState('https://www.instagram.com/')
+  const [sSnapchat, setSSnapchat] = useState('https://www.snapchat.com/')
+  const [sTiktok, setSTiktok] = useState('https://www.tiktok.com/')
+  const [sHeroImage, setSHeroImage] = useState('/images/hero-desktop.jpg')
+  const [sHeroVideo, setSHeroVideo] = useState('/videos/hero.mp4')
+  const [savingSettings, setSavingSettings] = useState(false)
+  const heroImageInputRef = useRef<HTMLInputElement>(null)
+  const heroVideoInputRef = useRef<HTMLInputElement>(null)
+
   const notify = (type: 'ok' | 'err', text: string) => {
     setFeedback({ type, text })
     window.setTimeout(() => setFeedback(null), 4000)
@@ -224,13 +239,14 @@ export function AdminDashboard() {
   const loadAll = useCallback(async () => {
     setLoading(true)
     try {
-      const [ovRes, prRes, unRes, cuRes, orRes, joRes] = await Promise.all([
+      const [ovRes, prRes, unRes, cuRes, orRes, joRes, stRes] = await Promise.all([
         fetch('/api/admin/overview', { cache: 'no-store' }),
         fetch('/api/admin/products', { cache: 'no-store' }),
         fetch('/api/admin/universes', { cache: 'no-store' }),
         fetch('/api/admin/customers', { cache: 'no-store' }),
         fetch('/api/admin/orders', { cache: 'no-store' }),
         fetch('/api/admin/journals', { cache: 'no-store' }),
+        fetch('/api/admin/settings', { cache: 'no-store' }),
       ])
 
       if (ovRes.ok) setOverview((await ovRes.json()) as OverviewData)
@@ -254,6 +270,30 @@ export function AdminDashboard() {
       if (joRes.ok) {
         const d = (await joRes.json()) as { journals: AdminJournal[] }
         setJournals(d.journals)
+      }
+      if (stRes.ok) {
+        const d = (await stRes.json()) as {
+          settings?: {
+            phone: string
+            email: string
+            facebookUrl: string
+            instagramUrl: string
+            snapchatUrl: string
+            tiktokUrl: string
+            heroDesktopImage: string
+            heroMobileVideo: string
+          }
+        }
+        if (d.settings) {
+          setSPhone(d.settings.phone)
+          setSEmail(d.settings.email)
+          setSFacebook(d.settings.facebookUrl)
+          setSInstagram(d.settings.instagramUrl)
+          setSSnapchat(d.settings.snapchatUrl)
+          setSTiktok(d.settings.tiktokUrl)
+          setSHeroImage(d.settings.heroDesktopImage)
+          setSHeroVideo(d.settings.heroMobileVideo)
+        }
       }
     } catch {
       notify('err', 'Erreur lors du chargement des données.')
@@ -566,6 +606,72 @@ export function AdminDashboard() {
     }
   }
 
+  // --- Store settings ("Ma Boutique") handlers ---
+  async function handleHeroImageChange(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (!file) return
+    try {
+      const encoded = await readAndCompressImage(file)
+      setSHeroImage(encoded)
+    } catch {
+      notify('err', 'Impossible de lire cette photo.')
+    }
+  }
+
+  async function handleHeroVideoChange(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (!file) return
+    if (file.size > 4.5 * 1024 * 1024) {
+      notify('err', 'La vidéo est trop lourde (4,5 Mo maximum).')
+      return
+    }
+    try {
+      const dataUrl = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader()
+        reader.onload = () => resolve(String(reader.result))
+        reader.onerror = () => reject(new Error('Lecture impossible'))
+        reader.readAsDataURL(file)
+      })
+      setSHeroVideo(dataUrl)
+    } catch {
+      notify('err', 'Impossible de lire cette vidéo.')
+    }
+  }
+
+  async function saveSettings(e: FormEvent) {
+    e.preventDefault()
+    setSavingSettings(true)
+    try {
+      const res = await fetch('/api/admin/settings', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          phone: sPhone,
+          email: sEmail,
+          facebookUrl: sFacebook,
+          instagramUrl: sInstagram,
+          snapchatUrl: sSnapchat,
+          tiktokUrl: sTiktok,
+          heroDesktopImage: sHeroImage,
+          heroMobileVideo: sHeroVideo,
+        }),
+      })
+      const data = (await res.json()) as { error?: string }
+      if (!res.ok) {
+        notify('err', data.error || 'Impossible d’enregistrer.')
+        return
+      }
+      notify('ok', 'Informations de votre boutique enregistrées !')
+      void loadAll()
+    } catch {
+      notify('err', 'Erreur réseau lors de l’enregistrement.')
+    } finally {
+      setSavingSettings(false)
+    }
+  }
+
   async function handleLockAdmin() {
     await fetch('/api/admin/auth', { method: 'DELETE' })
     router.refresh()
@@ -580,6 +686,7 @@ export function AdminDashboard() {
     { id: 'categories', label: 'Catégories', icon: FolderTree, count: universes.length },
     { id: 'clients', label: 'Clients', icon: Users, count: customers.length },
     { id: 'journal', label: 'Journal', icon: BookOpen, count: journals.length },
+    { id: 'settings', label: 'Ma Boutique', icon: Settings },
   ]
 
   return (
@@ -1011,12 +1118,14 @@ export function AdminDashboard() {
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs font-medium">Mots-clés recherche</label>
+                    <label className="mb-1 block text-xs font-medium">
+                      Mots pour trouver le produit (optionnel)
+                    </label>
                     <input
                       value={pKeywords}
                       onChange={(e) => setPKeywords(e.target.value)}
                       className={inputClasses}
-                      placeholder="roses bouquet cadeau"
+                      placeholder="Ex. roses, cadeau, anniversaire"
                     />
                   </div>
                   <div className="sm:col-span-2 lg:col-span-3">
@@ -1250,7 +1359,7 @@ export function AdminDashboard() {
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs font-medium">Ordre d’affichage</label>
+                    <label className="mb-1 block text-xs font-medium">Position dans la liste</label>
                     <input
                       type="number"
                       value={cSortOrder}
@@ -1608,6 +1717,183 @@ export function AdminDashboard() {
               </div>
             )}
           </div>
+        ) : null}
+
+        {/* Tab: Ma Boutique (Settings) */}
+        {tab === 'settings' ? (
+          <form onSubmit={saveSettings} className="mt-6 space-y-6">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="font-serif text-2xl text-wine">Ma Boutique</h2>
+                <p className="text-sm text-muted-foreground">
+                  Modifiez simplement votre numéro, vos réseaux sociaux et la photo/vidéo d’accueil.
+                </p>
+              </div>
+              <button type="submit" disabled={savingSettings} className={primaryBtn}>
+                {savingSettings ? 'Enregistrement…' : 'Enregistrer les changements'}
+              </button>
+            </div>
+
+            <div className="grid gap-6 lg:grid-cols-2">
+              <section className="space-y-4 rounded-2xl border border-accent/50 bg-card p-5">
+                <h3 className="font-serif text-lg text-wine">Coordonnées &amp; Réseaux sociaux</h3>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div>
+                    <label className="mb-1 block text-xs font-medium">Numéro de téléphone</label>
+                    <input
+                      type="text"
+                      value={sPhone}
+                      onChange={(e) => setSPhone(e.target.value)}
+                      placeholder="+221 33 000 00 00"
+                      className={inputClasses}
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-medium">Adresse e-mail</label>
+                    <input
+                      type="email"
+                      value={sEmail}
+                      onChange={(e) => setSEmail(e.target.value)}
+                      placeholder="service@kadora.com"
+                      className={inputClasses}
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-medium">Lien Facebook</label>
+                    <input
+                      type="url"
+                      value={sFacebook}
+                      onChange={(e) => setSFacebook(e.target.value)}
+                      placeholder="https://facebook.com/..."
+                      className={inputClasses}
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-medium">Lien Instagram</label>
+                    <input
+                      type="url"
+                      value={sInstagram}
+                      onChange={(e) => setSInstagram(e.target.value)}
+                      placeholder="https://instagram.com/..."
+                      className={inputClasses}
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-medium">Lien Snapchat</label>
+                    <input
+                      type="url"
+                      value={sSnapchat}
+                      onChange={(e) => setSSnapchat(e.target.value)}
+                      placeholder="https://snapchat.com/..."
+                      className={inputClasses}
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-medium">Lien TikTok</label>
+                    <input
+                      type="url"
+                      value={sTiktok}
+                      onChange={(e) => setSTiktok(e.target.value)}
+                      placeholder="https://tiktok.com/@..."
+                      className={inputClasses}
+                    />
+                  </div>
+                </div>
+              </section>
+
+              <section className="space-y-5 rounded-2xl border border-accent/50 bg-card p-5">
+                <h3 className="font-serif text-lg text-wine">Photo &amp; Vidéo d’accueil</h3>
+
+                <div>
+                  <label className="mb-1.5 block text-xs font-medium">
+                    Photo d’accueil (pour ordinateur)
+                  </label>
+                  <input
+                    ref={heroImageInputRef}
+                    type="file"
+                    accept="image/*"
+                    onChange={(e) => void handleHeroImageChange(e)}
+                    className="sr-only"
+                  />
+                  <div className="flex flex-wrap items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() => heroImageInputRef.current?.click()}
+                      className="inline-flex h-10 items-center gap-2 rounded-md border border-accent bg-background px-4 text-sm font-medium text-wine hover:bg-secondary"
+                    >
+                      <ImagePlus className="size-4" aria-hidden />
+                      Choisir une photo
+                    </button>
+                    {sHeroImage !== '/images/hero-desktop.jpg' ? (
+                      <button
+                        type="button"
+                        onClick={() => setSHeroImage('/images/hero-desktop.jpg')}
+                        className="text-xs text-muted-foreground underline underline-offset-2 hover:text-primary"
+                      >
+                        Remettre la photo d’origine
+                      </button>
+                    ) : null}
+                  </div>
+                  {sHeroImage ? (
+                    <div className="mt-3 aspect-video w-full max-w-xs overflow-hidden rounded-lg border border-border bg-muted">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={sHeroImage} alt="Aperçu accueil" className="h-full w-full object-cover" />
+                    </div>
+                  ) : null}
+                </div>
+
+                <div>
+                  <label className="mb-1.5 block text-xs font-medium">
+                    Vidéo d’accueil (pour téléphone, 4,5 Mo max)
+                  </label>
+                  <input
+                    ref={heroVideoInputRef}
+                    type="file"
+                    accept="video/mp4,video/webm,video/quicktime"
+                    onChange={(e) => void handleHeroVideoChange(e)}
+                    className="sr-only"
+                  />
+                  <div className="flex flex-wrap items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() => heroVideoInputRef.current?.click()}
+                      className="inline-flex h-10 items-center gap-2 rounded-md border border-accent bg-background px-4 text-sm font-medium text-wine hover:bg-secondary"
+                    >
+                      <Video className="size-4" aria-hidden />
+                      Choisir une vidéo
+                    </button>
+                    {sHeroVideo !== '/videos/hero.mp4' ? (
+                      <button
+                        type="button"
+                        onClick={() => setSHeroVideo('/videos/hero.mp4')}
+                        className="text-xs text-muted-foreground underline underline-offset-2 hover:text-primary"
+                      >
+                        Remettre la vidéo d’origine
+                      </button>
+                    ) : null}
+                  </div>
+                  {sHeroVideo ? (
+                    <div className="mt-3 aspect-video w-full max-w-xs overflow-hidden rounded-lg border border-border bg-muted">
+                      <video
+                        key={sHeroVideo}
+                        src={sHeroVideo}
+                        controls
+                        muted
+                        playsInline
+                        className="h-full w-full object-cover"
+                      />
+                    </div>
+                  ) : null}
+                </div>
+              </section>
+            </div>
+
+            <div className="flex justify-end">
+              <button type="submit" disabled={savingSettings} className={primaryBtn}>
+                {savingSettings ? 'Enregistrement…' : 'Enregistrer les changements'}
+              </button>
+            </div>
+          </form>
         ) : null}
       </main>
     </div>

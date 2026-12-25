@@ -10,6 +10,8 @@ import {
   SnapchatIcon,
   TikTokIcon,
 } from '@/components/social-icons'
+import type { Universe } from '@/lib/catalog'
+import { DEFAULT_SITE_SETTINGS, type SiteSettings } from '@/lib/settings-db'
 import { cn } from '@/lib/utils'
 
 const navigationLinks = [
@@ -20,7 +22,7 @@ const navigationLinks = [
   { href: '#contact', label: 'Contact' },
 ]
 
-const universeLinks = [
+const defaultUniverseLinks = [
   { href: '#univers', label: 'Kadora Bouquet' },
   { href: '#univers', label: 'Kadora Beauté' },
   { href: '#univers', label: 'Kadora Box' },
@@ -30,23 +32,36 @@ const universeLinks = [
   { href: '#univers', label: 'Kadora Textile' },
 ]
 
-const socialLinks = [
-  { href: 'https://www.facebook.com/', label: 'Maison Kadora sur Facebook', Icon: FacebookIcon, external: true },
-  { href: 'https://www.instagram.com/', label: 'Maison Kadora sur Instagram', Icon: InstagramIcon, external: true },
-  { href: 'https://www.snapchat.com/', label: 'Maison Kadora sur Snapchat', Icon: SnapchatIcon, external: true },
-  { href: 'mailto:service@kadora.com', label: 'Envoyer un e-mail à Maison Kadora', Icon: Mail, external: false },
-  { href: 'https://www.tiktok.com/', label: 'Maison Kadora sur TikTok', Icon: TikTokIcon, external: true },
-]
-
 const footerHeadingClasses = 'text-sm font-semibold tracking-wide text-primary-foreground'
 const footerLinkClasses =
   'rounded-sm text-primary-foreground/75 underline-offset-4 transition-colors hover:text-primary-foreground hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
 
-export function SiteFooter() {
+export function SiteFooter({
+  settings = DEFAULT_SITE_SETTINGS,
+  universes,
+}: {
+  settings?: SiteSettings
+  universes?: Universe[]
+}) {
   const [openSection, setOpenSection] = useState<'univers' | 'nav' | 'contact' | null>(null)
 
   const toggle = (section: 'univers' | 'nav' | 'contact') =>
     setOpenSection((prev) => (prev === section ? null : section))
+
+  const universeLinks =
+    universes && universes.length > 0
+      ? universes.map((u) => ({ href: '#univers', label: u.name }))
+      : defaultUniverseLinks
+
+  const telHref = `tel:${settings.phone.replace(/\s+/g, '')}`
+
+  const socialLinks = [
+    { href: settings.facebookUrl, label: 'Maison Kadora sur Facebook', Icon: FacebookIcon, external: true },
+    { href: settings.instagramUrl, label: 'Maison Kadora sur Instagram', Icon: InstagramIcon, external: true },
+    { href: settings.snapchatUrl, label: 'Maison Kadora sur Snapchat', Icon: SnapchatIcon, external: true },
+    { href: `mailto:${settings.email}`, label: 'Envoyer un e-mail à Maison Kadora', Icon: Mail, external: false },
+    { href: settings.tiktokUrl, label: 'Maison Kadora sur TikTok', Icon: TikTokIcon, external: true },
+  ]
 
   return (
     <footer id="contact" className="bg-background pb-4 sm:px-6 sm:pb-8 lg:px-8">
@@ -133,20 +148,20 @@ export function SiteFooter() {
               <ul className="flex flex-col gap-2.5 pb-4 text-sm">
                 <li>
                   <a
-                    href="mailto:service@kadora.com"
+                    href={`mailto:${settings.email}`}
                     className={cn('inline-flex items-center gap-2.5', footerLinkClasses)}
                   >
                     <Mail className="size-4 shrink-0 text-accent" strokeWidth={1.6} aria-hidden />
-                    service@kadora.com
+                    {settings.email}
                   </a>
                 </li>
                 <li>
                   <a
-                    href="tel:+221330000000"
+                    href={telHref}
                     className={cn('inline-flex items-center gap-2.5', footerLinkClasses)}
                   >
                     <Phone className="size-4 shrink-0 text-accent" strokeWidth={1.6} aria-hidden />
-                    +221 33 000 00 00
+                    {settings.phone}
                   </a>
                 </li>
               </ul>
@@ -215,25 +230,25 @@ export function SiteFooter() {
             <ul className="mt-4 flex flex-col gap-2.5 text-sm">
               <li>
                 <a
-                  href="mailto:service@kadora.com"
+                  href={`mailto:${settings.email}`}
                   className={cn('inline-flex items-center gap-2.5', footerLinkClasses)}
                 >
                   <Mail className="size-4 shrink-0 text-accent" strokeWidth={1.6} aria-hidden />
-                  service@kadora.com
+                  {settings.email}
                 </a>
               </li>
               <li>
                 <a
-                  href="tel:+221330000000"
+                  href={telHref}
                   className={cn('inline-flex items-center gap-2.5', footerLinkClasses)}
                 >
                   <Phone className="size-4 shrink-0 text-accent" strokeWidth={1.6} aria-hidden />
-                  +221 33 000 00 00
+                  {settings.phone}
                 </a>
               </li>
               <li>
                 <a
-                  href="mailto:service@kadora.com?subject=Question%20fr%C3%A9quente"
+                  href={`mailto:${settings.email}?subject=Question%20fr%C3%A9quente`}
                   className={cn('inline-flex items-center gap-2.5', footerLinkClasses)}
                 >
                   <HelpCircle className="size-4 shrink-0 text-accent" strokeWidth={1.6} aria-hidden />
