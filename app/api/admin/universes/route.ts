@@ -8,6 +8,7 @@ type UniverseRow = RowDataPacket & {
   id: string
   name: string
   description: string
+  approach_phrase: string | null
   image: string
   image_alt: string
   sort_order: number
@@ -26,13 +27,14 @@ function slugify(value: string) {
 export async function GET() {
   try {
     const rows = await query<UniverseRow>(
-      'SELECT id, name, description, image, image_alt, sort_order FROM universes ORDER BY sort_order ASC, name ASC',
+      'SELECT id, name, description, approach_phrase, image, image_alt, sort_order FROM universes ORDER BY sort_order ASC, name ASC',
     )
     return NextResponse.json({
       universes: rows.map((r) => ({
         id: r.id,
         name: r.name,
         description: r.description,
+        approachPhrase: r.approach_phrase ?? '',
         image: r.image,
         imageAlt: r.image_alt,
         sortOrder: Number(r.sort_order),
@@ -53,6 +55,7 @@ export async function POST(request: NextRequest) {
       id?: string
       name?: string
       description?: string
+      approachPhrase?: string
       image?: string
       imageAlt?: string
       sortOrder?: number
@@ -60,6 +63,7 @@ export async function POST(request: NextRequest) {
 
     const name = body.name?.trim() || ''
     const description = body.description?.trim() || ''
+    const approachPhrase = body.approachPhrase?.trim() || ''
     const image = body.image?.trim() || '/images/univers-box.png'
     const imageAlt = body.imageAlt?.trim() || name
     const sortOrder = Math.floor(Number(body.sortOrder ?? 10))
@@ -73,9 +77,9 @@ export async function POST(request: NextRequest) {
     }
 
     await query(
-      `INSERT INTO universes (id, name, description, image, image_alt, sort_order)
-       VALUES (?, ?, ?, ?, ?, ?)`,
-      [id, name, description, image, imageAlt, sortOrder],
+      `INSERT INTO universes (id, name, description, approach_phrase, image, image_alt, sort_order)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      [id, name, description, approachPhrase || null, image, imageAlt, sortOrder],
     )
 
     return NextResponse.json({ ok: true, id })
@@ -94,6 +98,7 @@ export async function PATCH(request: NextRequest) {
       id?: string
       name?: string
       description?: string
+      approachPhrase?: string
       image?: string
       imageAlt?: string
       sortOrder?: number
@@ -102,6 +107,7 @@ export async function PATCH(request: NextRequest) {
     const id = body.id?.trim() || ''
     const name = body.name?.trim() || ''
     const description = body.description?.trim() || ''
+    const approachPhrase = body.approachPhrase?.trim() || ''
 
     if (!id || !name || !description) {
       return NextResponse.json(
@@ -112,11 +118,12 @@ export async function PATCH(request: NextRequest) {
 
     await query(
       `UPDATE universes
-       SET name = ?, description = ?, image = ?, image_alt = ?, sort_order = ?
+       SET name = ?, description = ?, approach_phrase = ?, image = ?, image_alt = ?, sort_order = ?
        WHERE id = ?`,
       [
         name,
         description,
+        approachPhrase || null,
         body.image?.trim() || '/images/univers-box.png',
         body.imageAlt?.trim() || name,
         Math.floor(Number(body.sortOrder ?? 0)),

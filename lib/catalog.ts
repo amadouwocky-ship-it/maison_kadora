@@ -2,6 +2,7 @@ export type Universe = {
   id: string
   name: string
   description: string
+  approachPhrase?: string
   image: string
   imageAlt: string
 }

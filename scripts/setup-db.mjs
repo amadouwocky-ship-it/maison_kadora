@@ -57,6 +57,7 @@ async function main() {
         id VARCHAR(64) PRIMARY KEY,
         name VARCHAR(120) NOT NULL,
         description TEXT NOT NULL,
+        approach_phrase TEXT,
         image MEDIUMTEXT NOT NULL,
         image_alt VARCHAR(255) NOT NULL,
         sort_order INT NOT NULL DEFAULT 0,
@@ -65,6 +66,7 @@ async function main() {
     `)
 
     await connection.query(`ALTER TABLE universes MODIFY COLUMN image MEDIUMTEXT NOT NULL`)
+    await connection.query(`ALTER TABLE universes ADD COLUMN IF NOT EXISTS approach_phrase TEXT`)
 
     await connection.query(`
       CREATE TABLE IF NOT EXISTS products (
@@ -169,6 +171,7 @@ async function main() {
         'bouquet',
         'Kadora Bouquet',
         'Compositions florales et bouquets d’exception pour toutes les occasions.',
+        'Des fleurs fraîches assemblées à la main pour dire merci, féliciter ou déclarer votre affection avec élégance.',
         '/images/univers-bouquet.png',
         'Bouquet de roses burgundy et rosées noué d’un ruban doré',
         1,
@@ -177,6 +180,7 @@ async function main() {
         'beaute',
         'Kadora Beauté',
         'Soins précieux, parfums et rituels de beauté sensuels.',
+        'Des parfums envoûtants et soins sensoriels pensés pour offrir un vrai moment de bien-être et de douceur.',
         '/images/univers-beaute.png',
         'Soins de beauté ivoire, flacons de parfum dorés et pots de crème sur un marbre clair',
         2,
@@ -185,6 +189,7 @@ async function main() {
         'box',
         'Kadora Box',
         'Coffrets cadeaux d’exception et compositions sur mesure.',
+        'Des coffrets prêts à offrir qui réunissent nos plus belles attentions — parfaits quand vous voulez faire plaisir sans hésiter.',
         '/images/univers-box.png',
         'Coffret cadeau burgundy ouvert, doublé de satin crème et rempli de douceurs',
         3,
@@ -193,11 +198,12 @@ async function main() {
 
     for (const u of universes) {
       await connection.execute(
-        `INSERT INTO universes (id, name, description, image, image_alt, sort_order)
-         VALUES (?, ?, ?, ?, ?, ?)
+        `INSERT INTO universes (id, name, description, approach_phrase, image, image_alt, sort_order)
+         VALUES (?, ?, ?, ?, ?, ?, ?)
          ON DUPLICATE KEY UPDATE
            name = VALUES(name),
            description = VALUES(description),
+           approach_phrase = COALESCE(approach_phrase, VALUES(approach_phrase)),
            image = VALUES(image),
            image_alt = VALUES(image_alt),
            sort_order = VALUES(sort_order)`,

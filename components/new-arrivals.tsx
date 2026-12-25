@@ -53,6 +53,11 @@ export function NewArrivals() {
   const hasActiveFilters =
     selectedUniverse !== 'all' || showWishlistOnly || Boolean(normalizedQuery)
 
+  const activeUniverse = useMemo(
+    () => universes.find((u) => u.id === selectedUniverse) ?? null,
+    [universes, selectedUniverse],
+  )
+
   function resetAllFilters() {
     setSelectedUniverse('all')
     setShowWishlistOnly(false)
@@ -60,7 +65,7 @@ export function NewArrivals() {
   }
 
   return (
-    <section id="nouveautes" aria-labelledby="nouveautes-title" className="pb-14 sm:pb-20">
+    <section id="nouveautes" aria-labelledby="nouveautes-title" className="pt-12 pb-14 sm:pt-16 sm:pb-20">
       <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
         <SectionHeading id="nouveautes-title" uppercase={false}>
           Nouveautés &amp; Coups de Cœur
@@ -117,6 +122,20 @@ export function NewArrivals() {
             </button>
           ) : null}
         </div>
+
+        {activeUniverse && (activeUniverse.approachPhrase || activeUniverse.description) ? (
+          <div
+            role="status"
+            className="mx-auto mt-6 max-w-2xl rounded-2xl border border-accent/60 bg-[#f4ead7] px-5 py-4 text-center shadow-xs"
+          >
+            <p className="font-serif text-base font-medium text-wine sm:text-lg">
+              {activeUniverse.name}
+            </p>
+            <p className="mt-1 text-sm leading-relaxed text-foreground/85">
+              {activeUniverse.approachPhrase || activeUniverse.description}
+            </p>
+          </div>
+        ) : null}
 
         {normalizedQuery ? (
           <p

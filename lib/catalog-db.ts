@@ -6,6 +6,7 @@ type UniverseRow = RowDataPacket & {
   id: string
   name: string
   description: string
+  approach_phrase: string | null
   image: string
   image_alt: string
 }
@@ -29,12 +30,13 @@ type ProductImageRow = RowDataPacket & {
 
 export async function getUniverses(): Promise<Universe[]> {
   const rows = await query<UniverseRow>(
-    'SELECT id, name, description, image, image_alt FROM universes ORDER BY sort_order ASC, name ASC',
+    'SELECT id, name, description, approach_phrase, image, image_alt FROM universes ORDER BY sort_order ASC, name ASC',
   )
   return rows.map((row) => ({
     id: row.id,
     name: row.name,
     description: row.description,
+    approachPhrase: row.approach_phrase ?? undefined,
     image: row.image,
     imageAlt: row.image_alt,
   }))

@@ -59,6 +59,7 @@ type AdminUniverse = {
   id: string
   name: string
   description: string
+  approachPhrase: string
   image: string
   imageAlt: string
   sortOrder: number
@@ -176,6 +177,7 @@ export function AdminDashboard() {
   const [editingCatId, setEditingCatId] = useState<string | null>(null)
   const [cName, setCName] = useState('')
   const [cDescription, setCDescription] = useState('')
+  const [cApproachPhrase, setCApproachPhrase] = useState('')
   const [cImage, setCImage] = useState('')
   const [cSortOrder, setCSortOrder] = useState('1')
   const [readingCatImage, setReadingCatImage] = useState(false)
@@ -334,6 +336,7 @@ export function AdminDashboard() {
     setEditingCatId(null)
     setCName('')
     setCDescription('')
+    setCApproachPhrase('')
     setCImage('')
     setCSortOrder(String(universes.length + 1))
     setCatFormOpen(true)
@@ -343,6 +346,7 @@ export function AdminDashboard() {
     setEditingCatId(u.id)
     setCName(u.name)
     setCDescription(u.description)
+    setCApproachPhrase(u.approachPhrase || '')
     setCImage(u.image)
     setCSortOrder(String(u.sortOrder))
     setCatFormOpen(true)
@@ -378,6 +382,7 @@ export function AdminDashboard() {
         id: editingCatId ?? undefined,
         name: cName,
         description: cDescription,
+        approachPhrase: cApproachPhrase,
         image: cImage,
         imageAlt: cName,
         sortOrder: Number(cSortOrder),
@@ -1087,6 +1092,18 @@ export function AdminDashboard() {
                       className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
                     />
                   </div>
+                  <div className="sm:col-span-2">
+                    <label className="mb-1 block text-xs font-medium">
+                      Phrase d’approche (affichée quand le client clique sur la catégorie)
+                    </label>
+                    <textarea
+                      rows={2}
+                      value={cApproachPhrase}
+                      onChange={(e) => setCApproachPhrase(e.target.value)}
+                      placeholder="Ex. Des créations uniques pour faire plaisir simplement, même si vous ne savez pas encore quoi choisir."
+                      className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                    />
+                  </div>
                   <div>
                     <label className="mb-1 block text-xs font-medium">Ordre d’affichage</label>
                     <input
@@ -1122,9 +1139,16 @@ export function AdminDashboard() {
                     <Image src={u.image} alt={u.name} fill sizes="320px" className="object-cover" />
                   </div>
                   <h3 className="mt-3 font-serif text-lg text-wine">{u.name}</h3>
-                  <p className="mt-1 flex-1 text-xs leading-relaxed text-muted-foreground">
+                  <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
                     {u.description}
                   </p>
+                  {u.approachPhrase ? (
+                    <p className="mt-2 flex-1 rounded-lg bg-[#f4ead7] px-2.5 py-1.5 text-[11px] italic text-foreground/85">
+                      « {u.approachPhrase} »
+                    </p>
+                  ) : (
+                    <span className="flex-1" />
+                  )}
                   <div className="mt-4 flex gap-2">
                     <button
                       type="button"
