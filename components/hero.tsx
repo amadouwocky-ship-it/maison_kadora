@@ -23,15 +23,16 @@ export function Hero() {
         </video>
       </div>
 
-      {/* Desktop: high-resolution hero image edge-to-edge without upscaling blur */}
-      <div className="relative hidden aspect-video w-full lg:block lg:max-h-[76vh]">
+      {/* Desktop: full 16:9 image without cropping */}
+      <div className="hidden w-full lg:block">
         <Image
           src="/images/hero-desktop.jpg"
           alt="Bouquet de roses burgundy et rosées, flacons de parfum dorés, soins ivoire et coffret cadeau Maison Kadora"
-          fill
+          width={1920}
+          height={1080}
           priority
           sizes="100vw"
-          className="object-cover object-center"
+          className="block h-auto w-full"
         />
       </div>
     </section>
