@@ -5,7 +5,7 @@ import { useState, type FormEvent } from 'react'
 import { Dialog } from '@base-ui/react/dialog'
 import { CheckCircle2, X } from 'lucide-react'
 
-const bespokeImage = '/images/sur-mesure.png'
+const bespokeImage = '/images/sur-mesure.jpg'
 const bespokeAlt =
   'Mains nouant un ruban burgundy autour d’un coffret cadeau crème, avec un parfum doré et des roses séchées en arrière-plan'
 
