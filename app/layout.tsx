@@ -37,18 +37,11 @@ export const metadata: Metadata = {
   icons: {
     icon: [
       {
-        url: '/icon-light-32x32.png',
-        media: '(prefers-color-scheme: light)',
-      },
-      {
-        url: '/icon-dark-32x32.png',
-        media: '(prefers-color-scheme: dark)',
-      },
-      {
-        url: '/icon.svg',
-        type: 'image/svg+xml',
+        url: '/images/logo-maison-kadora.jpg',
+        type: 'image/jpeg',
       },
     ],
+    shortcut: '/images/logo-maison-kadora.jpg',
     apple: '/images/logo-maison-kadora.jpg',
   },
 }
