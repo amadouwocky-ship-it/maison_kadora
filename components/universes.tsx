@@ -18,7 +18,7 @@ export function Universes({ universes }: { universes: Universe[] }) {
     <section
       id="univers"
       aria-labelledby="univers-title"
-      className="bg-[#ece0cb] py-10 sm:py-16 lg:py-20"
+      className="bg-[#DDC293] py-10 sm:py-16 lg:py-20"
     >
       <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
         <SectionHeading id="univers-title">Nos Univers</SectionHeading>
