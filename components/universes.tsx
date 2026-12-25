@@ -17,7 +17,7 @@ export function Universes({ universes }: { universes: Universe[] }) {
   return (
     <section id="univers" aria-labelledby="univers-title" className="py-10 sm:py-16 lg:py-20">
       <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
-        <SectionHeading id="univers-title">Nos Trois Univers</SectionHeading>
+        <SectionHeading id="univers-title">Nos Univers</SectionHeading>
 
         <div className="mt-7 grid gap-4 md:mt-10 md:grid-cols-3 md:gap-6 lg:gap-8">
           {universes.map((universe) => (
