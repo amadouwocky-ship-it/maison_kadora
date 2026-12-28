@@ -40,25 +40,25 @@
   color-scheme: light;
   --radius: 0.625rem;
 
-  --background: #faf5ec;
-  --foreground: #36221c;
-  --card: #fdfaf3;
-  --card-foreground: #36221c;
-  --popover: #fdfaf3;
-  --popover-foreground: #36221c;
+  --background: #ffffff;
+  --foreground: #2b181b;
+  --card: #ffffff;
+  --card-foreground: #2b181b;
+  --popover: #ffffff;
+  --popover-foreground: #2b181b;
   --primary: #6e1b2e;
-  --primary-foreground: #fbf4e8;
-  --secondary: #f0e5d2;
+  --primary-foreground: #ffffff;
+  --secondary: #f7f4f5;
   --secondary-foreground: #4b2b22;
-  --muted: #f2e9da;
-  --muted-foreground: #7b6759;
+  --muted: #f8f6f7;
+  --muted-foreground: #746266;
   --accent: #bf9d5f;
   --accent-foreground: #3a2614;
   --destructive: #a8231b;
-  --border: #e4d3b8;
-  --input: #d8c4a2;
+  --border: #ece7e8;
+  --input: #dfd8da;
   --ring: #b08c4c;
-  --sand: #f1e7d6;
+  --sand: #fafafa;
   --wine: #55121f;
 }
 

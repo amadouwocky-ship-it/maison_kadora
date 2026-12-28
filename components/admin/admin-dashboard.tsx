@@ -1397,7 +1397,7 @@ export function AdminDashboard() {
                     {u.description}
                   </p>
                   {u.approachPhrase ? (
-                    <p className="mt-2 flex-1 rounded-lg bg-[#f4ead7] px-2.5 py-1.5 text-[11px] italic text-foreground/85">
+                    <p className="mt-2 flex-1 rounded-lg bg-[#fafafa] px-2.5 py-1.5 text-[11px] italic text-foreground/85">
                       « {u.approachPhrase} »
                     </p>
                   ) : (

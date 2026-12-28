@@ -14,7 +14,7 @@ export function BrandMark({ tone = 'dark', className }: BrandMarkProps) {
       className={cn(
         'inline-flex shrink-0 items-center justify-center overflow-hidden',
         light
-          ? 'rounded-2xl border border-accent/50 bg-[#faf5ec] p-1.5 shadow-sm'
+          ? 'rounded-2xl border border-accent/50 bg-white p-1.5 shadow-sm'
           : 'rounded-lg',
         className,
       )}

@@ -126,7 +126,7 @@ export function NewArrivals() {
         {activeUniverse && (activeUniverse.approachPhrase || activeUniverse.description) ? (
           <div
             role="status"
-            className="mx-auto mt-6 max-w-2xl rounded-2xl border border-accent/60 bg-[#f4ead7] px-5 py-4 text-center shadow-xs"
+            className="mx-auto mt-6 max-w-2xl rounded-2xl border border-accent/60 bg-[#fafafa] px-5 py-4 text-center shadow-xs"
           >
             <p className="font-serif text-base font-medium text-wine sm:text-lg">
               {activeUniverse.name}
