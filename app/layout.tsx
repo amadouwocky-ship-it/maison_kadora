@@ -44,6 +44,9 @@ export const metadata: Metadata = {
     index: true,
     follow: true,
   },
+  verification: {
+    google: 'JQzt37ci9SDKto4qvxxQKKckIp36mFMNVQ1F7xxDOW8',
+  },
   openGraph: {
     title: 'Maison Kadora — Vêtements, sacs, bijoux & coffrets au Sénégal',
     description: siteDescription,
