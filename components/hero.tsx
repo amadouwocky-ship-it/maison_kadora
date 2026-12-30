@@ -48,7 +48,7 @@ export function Hero({
               <span className="block">par Maison Kadora</span>
             </h1>
             <p className="mt-3 text-sm leading-relaxed text-foreground/85 xl:text-base">
-              Bouquets, beauté, sacs, bijoux, chaussures, textile &amp; coffrets cadeaux d’exception.
+              Vêtements, sacs, bijoux, chaussures, beauté, bouquets &amp; coffrets cadeaux d’exception.
             </p>
             <div className="mt-6 flex flex-wrap items-center gap-3">
               <a

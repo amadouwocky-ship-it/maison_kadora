@@ -16,7 +16,7 @@ const playfair = Playfair_Display({
 })
 
 const siteDescription =
-  'Fleurs, beauté, sacs, bijoux, chaussures, textile et coffrets cadeaux d’exception au Sénégal. Maison Kadora compose bouquets, rituels de beauté et coffrets sur-mesure à Dakar, avec livraison express.'
+  'Vêtements, sacs, bijoux, chaussures, fleurs, beauté et coffrets cadeaux d’exception au Sénégal. Maison Kadora vous habille et compose vos coffrets sur-mesure à Dakar, avec livraison express.'
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://www.maisonkadora.com'),
@@ -24,7 +24,7 @@ export const metadata: Metadata = {
     canonical: '/',
   },
   title: {
-    default: 'Maison Kadora — L’Art d’Offrir au Sénégal | Fleurs, beauté et coffrets cadeaux',
+    default: 'Maison Kadora — L’Art d’Offrir | Vêtements, sacs, bijoux & coffrets',
     template: '%s | Maison Kadora',
   },
   description: siteDescription,
@@ -33,11 +33,11 @@ export const metadata: Metadata = {
     'Kadora',
     'Maison Kadora Sénégal',
     'Maison Kadora Dakar',
-    'boutique cadeaux Dakar',
-    'bouquets de fleurs Dakar',
-    'coffrets cadeaux Sénégal',
-    'beauté parfums Dakar',
+    'vêtements Dakar',
+    'boutique vêtements Sénégal',
     'sacs bijoux chaussures Dakar',
+    'coffrets cadeaux Sénégal',
+    'bouquets de fleurs Dakar',
   ],
   applicationName: 'Maison Kadora',
   robots: {
@@ -45,7 +45,7 @@ export const metadata: Metadata = {
     follow: true,
   },
   openGraph: {
-    title: 'Maison Kadora — L’Art d’Offrir au Sénégal',
+    title: 'Maison Kadora — Vêtements, sacs, bijoux & coffrets au Sénégal',
     description: siteDescription,
     url: 'https://www.maisonkadora.com',
     type: 'website',
@@ -55,13 +55,11 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [
-      {
-        url: '/images/logo-maison-kadora.jpg',
-        type: 'image/jpeg',
-      },
+      { url: '/favicon-48x48.png', sizes: '48x48', type: 'image/png' },
+      { url: '/icon-192.png', sizes: '192x192', type: 'image/png' },
     ],
-    shortcut: '/images/logo-maison-kadora.jpg',
-    apple: '/images/logo-maison-kadora.jpg',
+    shortcut: '/favicon-48x48.png',
+    apple: '/icon-192.png',
   },
 }
 
