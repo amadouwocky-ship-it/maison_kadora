@@ -224,7 +224,7 @@ export function AdminDashboard() {
   const [sFacebook, setSFacebook] = useState('https://www.facebook.com/')
   const [sInstagram, setSInstagram] = useState('https://www.instagram.com/')
   const [sSnapchat, setSSnapchat] = useState('https://www.snapchat.com/')
-  const [sTiktok, setSTiktok] = useState('https://www.tiktok.com/')
+  const [sTiktok, setSTiktok] = useState('https://www.tiktok.com/@maisonkadora1?lang=fr')
   const [sHeroImage, setSHeroImage] = useState('/images/hero-desktop.jpg')
   const [sHeroVideo, setSHeroVideo] = useState('/videos/hero.mp4')
   const [savingSettings, setSavingSettings] = useState(false)

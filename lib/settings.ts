@@ -15,7 +15,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   facebookUrl: 'https://www.facebook.com/',
   instagramUrl: 'https://www.instagram.com/',
   snapchatUrl: 'https://www.snapchat.com/',
-  tiktokUrl: 'https://www.tiktok.com/',
+  tiktokUrl: 'https://www.tiktok.com/@maisonkadora1?lang=fr',
   heroDesktopImage: '/images/hero-desktop.jpg',
   heroMobileVideo: '/videos/hero.mp4',
 }

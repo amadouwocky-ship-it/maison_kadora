@@ -197,13 +197,14 @@ async function main() {
       ['facebook_url', 'https://www.facebook.com/'],
       ['instagram_url', 'https://www.instagram.com/'],
       ['snapchat_url', 'https://www.snapchat.com/'],
-      ['tiktok_url', 'https://www.tiktok.com/'],
+      ['tiktok_url', 'https://www.tiktok.com/@maisonkadora1?lang=fr'],
       ['hero_desktop_image', '/images/hero-desktop.jpg'],
       ['hero_mobile_video', '/videos/hero.mp4'],
     ]
     for (const [k, v] of defaultSettings) {
       await connection.execute(
-        `INSERT IGNORE INTO site_settings (setting_key, setting_value) VALUES (?, ?)`,
+        `INSERT INTO site_settings (setting_key, setting_value) VALUES (?, ?)
+         ON DUPLICATE KEY UPDATE setting_value = IF(setting_key = 'tiktok_url' AND setting_value = 'https://www.tiktok.com/', VALUES(setting_value), setting_value)`,
         [k, v],
       )
     }

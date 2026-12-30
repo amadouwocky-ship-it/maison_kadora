@@ -79,6 +79,7 @@ const jsonLd = {
   email: 'service@kadora.com',
   telephone: '+221330000000',
   priceRange: 'FCFA',
+  sameAs: ['https://www.tiktok.com/@maisonkadora1?lang=fr'],
   address: {
     '@type': 'PostalAddress',
     addressLocality: 'Dakar',
